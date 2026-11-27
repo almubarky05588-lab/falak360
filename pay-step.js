@@ -1,6 +1,7 @@
 /* =========================================================
-   فلك ٣٦٠ — حجز رابط السداد في مكان الزر نفسه
-   الروابط تُفتح لمرة واحدة، فلا تُحجز إلا بضغطة واعية
+   فلك ٣٦٠ — دفع الاشتراك عبر بوابة تاب
+   يستبدل روابط نيوليب: ينشئ عملية دفع في تاب عبر tap-pay،
+   ويعرض زر «ادفع الآن» في مكان الزر نفسه.
    ========================================================= */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -15,7 +16,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const CSS = `
-.pay-hint{font-size:12px;color:var(--warn,#A96A12);line-height:1.7;margin-top:9px;
+.pay-hint{font-size:12px;color:var(--ink-3,#7C8794);line-height:1.7;margin-top:9px;
   display:flex;gap:6px;align-items:flex-start}
 .pay-hint svg{width:13px;height:13px;flex:0 0 auto;margin-top:3px}
 .pay-ready{font-size:12.5px;color:var(--ok,#1E7A55);line-height:1.7;margin-top:9px;
@@ -25,29 +26,29 @@ const CSS = `
 `;
 (() => { const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); })();
 
-/* يحوّل الزر إلى رابط دفع في مكانه */
+/* يحوّل زر الاشتراك إلى زر دفع تاب في مكانه */
 async function bookLink(btn, planCode) {
   const original = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = `<span class="spinner"></span>نحجز رابطك`;
+  btn.innerHTML = `<span class="spinner"></span>نجهّز الدفع`;
 
   try {
-    const { data, error } = await sb.rpc("request_subscription", {
-      p_plan_code: planCode, p_want_link: true,
+    const { data, error } = await sb.functions.invoke("tap-pay", {
+      body: { purpose: "subscription", plan_code: planCode },
     });
     if (error) throw error;
 
-    if (data?.payment_link) {
+    if (data?.ok && data.url) {
       const link = document.createElement("a");
       link.className = "btn block pay-go";
-      link.href = data.payment_link;
-      link.target = "_blank";
+      link.href = data.url;
       link.rel = "noopener";
-      link.innerHTML = `${icon("external-link", 17)}ادفع الآن · ${esc(data.amount_sar)} ر.س`;
+      link.dataset.pay = data.id || "";
+      link.innerHTML = `${icon("external-link", 17)}ادفع الآن`;
 
       const ready = document.createElement("div");
       ready.className = "pay-ready";
-      ready.innerHTML = `${icon("check-circle", 14)}<span>رابطك جاهز — أكمل السداد ويُفعّل اشتراكك تلقائياً خلال دقيقة.</span>`;
+      ready.innerHTML = `${icon("check-circle", 14)}<span>ستنتقل لصفحة الدفع الآمنة — أكمل السداد ويُفعّل اشتراكك تلقائياً خلال دقيقة من رجوعك.</span>`;
 
       btn.replaceWith(link);
       link.after(ready);
@@ -57,16 +58,20 @@ async function bookLink(btn, planCode) {
       btn.innerHTML = original;
       const note = document.createElement("div");
       note.className = "pay-hint";
-      note.innerHTML = `${icon("info", 13)}<span>${esc(data?.message || "سنرسل لك رابط السداد قريباً.")}</span>`;
+      note.innerHTML = `${icon("info", 13)}<span>${esc(data?.message || "تعذّر تجهيز الدفع، حاول مرة أخرى.")}</span>`;
       btn.after(note);
     }
   } catch {
     btn.disabled = false;
     btn.innerHTML = original;
+    const note = document.createElement("div");
+    note.className = "pay-hint";
+    note.innerHTML = `${icon("info", 13)}<span>تعذّر الاتصال ببوابة الدفع، حاول مرة أخرى.</span>`;
+    btn.after(note);
   }
 }
 
-/* نعترض أزرار الاشتراك قبل أن يعالجها app.js */
+/* نعترض أزرار الاشتراك قبل أن يعالجها app.js / account.js */
 document.addEventListener("click", (e) => {
   const btn = e.target?.closest?.("[data-sub]");
   if (!btn || btn.dataset.payBound === "1") return;
@@ -82,7 +87,7 @@ document.addEventListener("click", (e) => {
   bookLink(btn, code);
 }, true);
 
-/* تنبيه أسفل كل زر اشتراك: الرابط لمرة واحدة */
+/* تنبيه أسفل كل زر اشتراك */
 function addHints() {
   document.querySelectorAll("[data-sub]").forEach((b) => {
     if (b.dataset.sub === "trial" || b.dataset.hinted === "1") return;
@@ -90,7 +95,7 @@ function addHints() {
     b.dataset.hinted = "1";
     const h = document.createElement("div");
     h.className = "pay-hint";
-    h.innerHTML = `${icon("alert-triangle", 13)}<span>رابط السداد يُفتح لمرة واحدة — اضغط وأنت جاهز للدفع.</span>`;
+    h.innerHTML = `${icon("shield", 13)}<span>دفع آمن عبر بوابة تاب — اضغط حين تكون جاهزاً للسداد.</span>`;
     b.after(h);
   });
 }
