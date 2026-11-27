@@ -1,6 +1,7 @@
 /* =========================================================
    فلك ٣٦٠ — إضافات الواجهة الأساسية (zones-core)
    تعمل فوق app.js بلا تعديله، وتنشئ حاوياتها بنفسها:
+   • بطاقة قراءة فوق الخريطة تترجم النتيجة لجُمل
    • تنبيه على مفتاح ألوان الخريطة
    • تحليل الجهات: أين تقوى وأين تضعف ومن يسبقك
    • بيانات رسمية عن موقع «محل معروض للبيع»
@@ -19,6 +20,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const nf = (n) => Number(n).toLocaleString("en");
+const ar = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 
 const CSS = `
 .legend .lg-tip{color:var(--ink-3);display:inline-flex;align-items:center;gap:5px}
@@ -46,6 +48,34 @@ const CSS = `
 .plan-c ul li.off{color:var(--ink-3)}
 .plan-c ul li.off span{text-decoration:line-through;text-decoration-color:var(--line-2);text-decoration-thickness:1.5px}
 .plan-c ul li.off svg{color:var(--line-2)}
+
+/* بطاقة قراءة الخريطة */
+.vd{margin:14px 0 12px;border:1px solid var(--line);border-radius:16px;padding:15px;
+  background:var(--surface,#fff)}
+.vd.good{border-color:#C3E6CD;background:#F4FBF6}
+.vd.warn{border-color:#ECD8B9;background:#FDF9F1}
+.vd.bad{border-color:#ECCCC6;background:#FCF4F2}
+.vd-top{display:flex;align-items:center;gap:13px}
+.vd-pct{flex:0 0 auto;text-align:center;line-height:1}
+.vd-pct b{font-family:var(--font-num);font-size:32px;font-weight:700;display:block}
+.vd.good .vd-pct b{color:var(--ok)}
+.vd.warn .vd-pct b{color:#C4762A}
+.vd.bad .vd-pct b{color:var(--bad)}
+.vd-pct span{font-size:10.5px;color:var(--ink-3)}
+.vd-headline{font-size:15.5px;font-weight:700;color:var(--ink-1,#1b1b1f);line-height:1.4}
+.vd-bands{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0 11px}
+.vd-bands .vb{font-size:11.5px;color:var(--ink-2);background:var(--line-0,#F4F4F5);
+  border-radius:99px;padding:4px 10px;display:inline-flex;gap:6px;align-items:center}
+.vd-bands .vb b{font-family:var(--font-num);font-weight:700}
+.vd-bands .vb::before{content:"";width:8px;height:8px;border-radius:99px;display:inline-block}
+.vd-bands .vb.g::before{background:var(--ok)}
+.vd-bands .vb.m::before{background:#C4762A}
+.vd-bands .vb.w::before{background:#9A5B1E}
+.vd-bands .vb.x::before{background:var(--bad)}
+.vd-read{font-size:12.5px;color:var(--ink-2);line-height:1.75;margin:0 0 9px}
+.vd-do{font-size:12.5px;color:var(--ink-1,#1b1b1f);line-height:1.75;margin:0;
+  padding-top:9px;border-top:1px solid var(--line)}
+.vd-do b{color:var(--ok)}
 `;
 (() => { const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); })();
 
@@ -152,6 +182,66 @@ function ctxCards(c, rivals) {
   return out;
 }
 
+/* ---------------- ٠) بطاقة قراءة الخريطة ---------------- */
+function renderVerdict(pts, biz) {
+  const ok = (pts || []).filter((p) => p.lat != null && p.lng != null);
+  const anchor = $("mapLegend") || $("map");
+  let box = $("rankVerdict");
+
+  if (ok.length < 4) { if (box) box.remove(); return; }
+  if (!anchor) return;
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "rankVerdict";
+    box.className = "vd";
+    anchor.parentNode.insertBefore(box, anchor);
+  }
+
+  const total = ok.length;
+  let g = 0, m = 0, w = 0, x = 0;
+  ok.forEach((p) => {
+    const r = p.rank;
+    if (r == null || r > 20) x++;
+    else if (r <= 3) g++;
+    else if (r <= 10) m++;
+    else w++;
+  });
+  const pct = Math.round(((g + m + w) / total) * 100);
+  const tone = pct >= 70 ? "good" : pct >= 40 ? "warn" : "bad";
+  const headline = pct >= 70 ? "ظهورك قوي في أغلب منطقتك"
+    : pct >= 40 ? "ظاهر في جزء من منطقتك فقط"
+    : "ظهورك ضعيف — أغلب منطقتك ما تلقاك";
+
+  let weakDir = "";
+  if (biz && biz.lat != null) {
+    const groups = {};
+    ok.forEach((p) => { const d = dirOf(p.lat - biz.lat, p.lng - biz.lng); (groups[d] ??= []).push(p); });
+    const rows = Object.entries(groups).map(([dir, arr]) => {
+      const seen = arr.filter((p) => p.rank != null && p.rank <= 20);
+      return { dir, ratio: seen.length / arr.length };
+    }).sort((a, b) => a.ratio - b.ratio);
+    if (rows.length && rows[0].dir !== "المركز") weakDir = rows[0].dir;
+  }
+
+  box.className = "vd " + tone;
+  box.innerHTML = `
+    <div class="vd-top">
+      <div class="vd-pct"><b>${pct}%</b><span>نسبة ظهورك</span></div>
+      <div class="vd-headline">${headline}</div>
+    </div>
+    <div class="vd-bands">
+      <span class="vb g">ظاهر بقوة <b>${ar(g)}</b></span>
+      <span class="vb m">متوسط <b>${ar(m)}</b></span>
+      <span class="vb w">ضعيف <b>${ar(w)}</b></span>
+      <span class="vb x">غائب <b>${ar(x)}</b></span>
+    </div>
+    <p class="vd-read">من ${ar(total)} نقطة بحث حول محلك: ظاهر بقوة في ${ar(g)}، متوسط في ${ar(m)}، `
+    + `ضعيف في ${ar(w)}، وغائب تماماً في ${ar(x)}. الدوائر الحمراء (✕) مواقع لو بحث منها عميل الآن لا يلقاك.</p>
+    <p class="vd-do"><b>وش تسوي؟</b> `
+    + (weakDir ? `ركّز إعلاناتك ولوحاتك ناحية ${esc(weakDir)}، فهي أضعف جهاتك — ` : "")
+    + `والنواحي القوية تصلك مجاناً. وكل ما صغُر الرقم على النقطة، ترتيبك فيها أعلى.</p>`;
+}
+
 /* ---------------- ١) تنبيه مفتاح الخريطة ---------------- */
 function legendTip() {
   const box = $("mapLegend");
@@ -239,6 +329,7 @@ async function loadZones() {
     if (!biz || !scan?.id) return;
     const { data: pts } = await sb.from("scan_points")
       .select("lat,lng,rank,top_competitors").eq("scan_id", scan.id);
+    renderVerdict(pts || [], biz);
     renderZones(pts || [], biz);
   } catch { /* التقرير يبقى كاملاً */ }
 }
@@ -327,4 +418,4 @@ function start() {
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(start, 800));
 else setTimeout(start, 800);
 
-window.falakZones = { render: renderZones, legendTip, strikePlans, ensureBoxes };
+window.falakZones = { render: renderZones, renderVerdict, legendTip, strikePlans, ensureBoxes };
