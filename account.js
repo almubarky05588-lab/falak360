@@ -2,7 +2,7 @@
    فلك ٣٦٠ — شاشة «اشتراكي»
    تُحقن تلقائياً: تبويب + شاشة + شارة الأيام في الترويسة
    + بوابة الرصيد أمام تحليل «موقع مشروع» و«محل معروض للبيع»
-   + متابعة السداد تلقائياً بعد الرجوع من صفحة نيوليب
+   + الدفع عبر بوابة تاب (tap-pay) + متابعة السداد تلقائياً بعد الرجوع
    ========================================================= */
 
 import { icon } from "./icons.js";
@@ -86,6 +86,36 @@ async function api(path, { method = "GET", body, headers = {} } = {}) {
   return { data, res };
 }
 const rpc = async (fn, args = {}) => (await api(`rpc/${fn}`, { method: "POST", body: args })).data;
+
+/* ينشئ عملية دفع في تاب ويرجّع رابط السداد */
+async function tapPay(purpose, extra = {}) {
+  const t = token();
+  if (!t) throw new Error("انتهت الجلسة — حدّث الصفحة");
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/tap-pay`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY, Authorization: `Bearer ${t}`, "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ purpose, ...extra }),
+  });
+  let d = null;
+  try { d = await res.json(); } catch { /* */ }
+  if (!d) throw new Error("تعذّر الاتصال ببوابة الدفع");
+  return d;
+}
+
+/* يوحّد رد tap-pay إلى الشكل الذي يفهمه showPay */
+function toPayResult(r, purpose) {
+  if (!r?.ok || !r.url) return r;
+  const msgTxt = purpose === "report"
+    ? "رابط الدفع جاهز — أكمل السداد ويُضاف التقرير لرصيدك تلقائياً خلال دقيقة."
+    : "رابط الدفع جاهز — أكمل السداد ويُفعّل اشتراكك تلقائياً خلال دقيقة.";
+  return {
+    ok: true, payment_link: r.url, message: msgTxt,
+    subscription_id: purpose === "subscription" ? r.id : undefined,
+    credit_id: purpose === "report" ? r.id : undefined,
+  };
+}
 
 /* ---------------- أدوات الواجهة ---------------- */
 function msg(el, kind, text) {
@@ -173,7 +203,7 @@ function mount() {
   main.insertAdjacentHTML("beforeend", `
     <section id="screen-account" class="screen">
       <h1 class="page-title">اشتراكي</h1>
-      <p class="page-sub">باقتك، وما استهلكته منها، ورصيد تقاريرك.</p>
+      <p class="page-sub">باقتك، وما استهلكته منها, ورصيد تقاريرك.</p>
       <div id="accMsg" class="msg"></div>
       <div id="accBody"></div>
     </section>`);
@@ -418,7 +448,7 @@ function render(acc, subs, pendCredits, bizCount) {
           ? `<a class="btn sm" href="${esc(x.link)}" data-pay="${esc(x.id)}">${icon("banknote", 15)}ادفع الآن</a>`
           : `<span class="chip" style="margin:0">بانتظار رابط السداد</span>`}
       </div>`).join("")}
-    <div class="hint">رابط السداد صالح لمرة واحدة. بعد السداد ارجع لهذه الصفحة — يُفعَّل طلبك تلقائياً خلال دقيقة.</div>` : "";
+    <div class="hint">بعد السداد ارجع لهذه الصفحة — يُفعَّل طلبك تلقائياً خلال دقيقة.</div>` : "";
 
   /* —— الباقات —— */
   const pendingPlans = new Set(subs.map((s) => s.plan_code));
@@ -481,7 +511,7 @@ function showPay(r, el = $("accMsg")) {
 async function requestSub(btn) {
   busy(btn, true);
   try {
-    showPay(await rpc("request_subscription", { p_plan_code: btn.dataset.sub }));
+    showPay(toPayResult(await tapPay("subscription", { plan_code: btn.dataset.sub }), "subscription"));
     await load();
   } catch (e) {
     msg($("accMsg"), "error", e.message || String(e));
@@ -491,7 +521,7 @@ async function requestSub(btn) {
 async function requestReport(btn) {
   busy(btn, true);
   try {
-    showPay(await rpc("request_report", { p_kind: btn.dataset.report, p_qty: Number(btn.dataset.qty) || 1 }));
+    showPay(toPayResult(await tapPay("report", { kind: btn.dataset.report, qty: Number(btn.dataset.qty) || 1 }), "report"));
     await load();
   } catch (e) {
     msg($("accMsg"), "error", e.message || String(e));
@@ -564,8 +594,7 @@ async function gateClick(ev, g) {
 async function buyFromGate(g, btn) {
   busy(btn, true);
   try {
-    const r = await rpc("request_report", { p_kind: g.kind, p_qty: Number(btn.dataset.qty) || 1 });
-    showPay(r, $(g.msgEl));
+    showPay(toPayResult(await tapPay("report", { kind: g.kind, qty: Number(btn.dataset.qty) || 1 }), "report"), $(g.msgEl));
   } catch (e) {
     msg($(g.msgEl), "error", e.message || String(e));
   } finally { if (btn.isConnected) busy(btn, false); }
