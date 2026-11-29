@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#263A63">
+<title>التسعيرات — فلك ٣٦٠</title>
+<meta name="description" content="أسعار باقات فلك ٣٦٠ والتقارير المفردة — بالريال السعودي، بلا تجديد تلقائي.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#F4F5F2; --surface:#fff; --surface-2:#FAFAF8;
+  --ink:#111820; --ink-2:#4A5563; --ink-3:#7C8794;
+  --line:#E3E5E0; --line-2:#CFD3CC;
+  --brand:#263A63; --brand-2:#1A2A4A; --brand-tint:#EEF1F7;
+  --ok:#1E7A55; --warn:#A96A12;
+  --r:12px; --r-lg:18px; --r-full:999px;
+  --f-d:'Readex Pro',system-ui,sans-serif;
+  --f-b:'IBM Plex Sans Arabic',system-ui,sans-serif;
+  --f-n:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f-b);background:var(--canvas);color:var(--ink);line-height:1.8;font-size:16px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+a{color:var(--brand)}
+
+header{position:sticky;top:0;z-index:50;background:rgba(244,245,242,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:62px;max-width:1040px;margin:0 auto;padding:0 20px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--f-d);font-weight:600;font-size:18px;color:var(--brand);text-decoration:none}
+.logo span{color:var(--ink-3);font-weight:400}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:var(--r);background:var(--brand);color:#fff;font-size:14px;font-weight:600;text-decoration:none;border:0;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--line-2)}
+
+.head{padding:52px 0 10px;text-align:center}
+.head h1{font-family:var(--f-d);font-size:clamp(27px,4.5vw,38px);font-weight:700;letter-spacing:-.025em}
+.head p{color:var(--ink-2);margin-top:12px;font-size:16.5px;max-width:52ch;margin-inline:auto}
+
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:34px 0 10px}
+@media(max-width:820px){.plans{grid-template-columns:1fr;max-width:420px;margin-inline:auto}}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:26px 22px;display:flex;flex-direction:column}
+.plan.best{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset,0 14px 34px rgba(38,58,99,.12)}
+.plan .tagd{display:inline-block;align-self:flex-start;font-size:11.5px;font-weight:700;color:var(--brand);background:var(--brand-tint);padding:4px 11px;border-radius:var(--r-full);margin-bottom:12px}
+.plan h3{font-family:var(--f-d);font-size:19px;font-weight:600}
+.plan .sub{font-size:13.5px;color:var(--ink-3);margin-top:3px;min-height:38px}
+.plan .price{font-family:var(--f-n);font-size:40px;font-weight:600;color:var(--ink);line-height:1;margin:14px 0 2px}
+.plan .price small{font-family:var(--f-b);font-size:13px;color:var(--ink-3);font-weight:400;margin-inline-start:5px}
+.plan ul{list-style:none;display:grid;gap:9px;font-size:13.5px;color:var(--ink-2);margin:18px 0 20px;flex:1}
+.plan li{display:flex;gap:8px;align-items:flex-start;line-height:1.6}
+.plan li svg{width:16px;height:16px;color:var(--ok);flex:0 0 auto;margin-top:3px}
+.plan .cta{margin-top:auto}
+
+.sec-head{text-align:center;margin:46px 0 6px}
+.sec-head h2{font-family:var(--f-d);font-size:clamp(21px,3vw,27px);font-weight:600;letter-spacing:-.02em}
+.sec-head p{color:var(--ink-2);font-size:15px;margin-top:8px}
+
+.reports{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0 10px}
+@media(max-width:700px){.reports{grid-template-columns:1fr;max-width:440px;margin-inline:auto}}
+.rep{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px}
+.rep h3{font-family:var(--f-d);font-size:17px;font-weight:600}
+.rep p{font-size:13.5px;color:var(--ink-3);margin-top:4px;line-height:1.7}
+.rep .price{font-family:var(--f-n);font-size:30px;font-weight:600;margin:14px 0 0}
+.rep .price small{font-family:var(--f-b);font-size:12.5px;color:var(--ink-3);font-weight:400;margin-inline-start:5px}
+.rep .alt{font-size:12.5px;color:var(--ink-2);margin-top:6px}
+
+.notes{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px 22px;margin:30px 0 10px}
+.notes h3{font-family:var(--f-d);font-size:16px;font-weight:600;margin-bottom:12px}
+.notes ul{list-style:none;display:grid;gap:10px;font-size:14px;color:var(--ink-2)}
+.notes li{display:flex;gap:9px;align-items:flex-start;line-height:1.7}
+.notes li svg{width:16px;height:16px;color:var(--brand);flex:0 0 auto;margin-top:3px}
+
+footer{border-top:1px solid var(--line);padding:26px 0 46px;margin-top:30px;font-size:13.5px;color:var(--ink-3);
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:var(--ink-3);text-decoration:none}
+footer a:hover{color:var(--brand)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="index.html">
+      <svg width="30" height="30" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M 10 34 A 18 18 0 1 1 38 34" stroke="#263A63" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        <path d="M 19.5 30 V 13 H 30.5 M 19.5 21 H 28" stroke="#263A63" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="24" y="41.5" font-family="inherit" font-size="9.5" font-weight="700" fill="#263A63" text-anchor="middle">360&#176;</text>
+      </svg>
+      فلك <span>٣٦٠</span>
+    </a>
+    <a class="btn" href="app.html">ابدأ الآن</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="head">
+    <h1>التسعيرات</h1>
+    <p>باقات شهرية بلا تجديد تلقائي، وتقارير مفردة تُشترى عند الحاجة. كل الأسعار بالريال السعودي.</p>
+  </div>
+
+  <!-- ===== الباقات ===== -->
+  <div class="plans">
+    <div class="plan">
+      <span class="tagd">للبداية</span>
+      <h3>الأساسية</h3>
+      <div class="sub">لمحل واحد يريد متابعة ظهوره وتحسينه.</div>
+      <div class="price">149<small>ر.س / شهر</small></div>
+      <ul>
+        <li>${TICK}فحص ترتيبك على خريطة قوقل</li>
+        <li>${TICK}تدقيق ملفك التجاري وخطة رفع الظهور</li>
+        <li>${TICK}تحليل مراجعاتك</li>
+        <li>${TICK}حجم البحث الفعلي على نشاطك</li>
+        <li>${TICK}موردون موثّقون في منطقتك</li>
+      </ul>
+      <a class="btn ghost block cta" href="app.html">اشترك</a>
+    </div>
+
+    <div class="plan best">
+      <span class="tagd">الأكثر طلباً</span>
+      <h3>النمو</h3>
+      <div class="sub">لمن يريد يسبق منافسيه ويراقب نطاقه.</div>
+      <div class="price">299<small>ر.س / شهر</small></div>
+      <ul>
+        <li>${TICK}كل مزايا الأساسية</li>
+        <li>${TICK}تحليل المنافسين ومراقبة نطاقك</li>
+        <li>${TICK}ظهورك في الذكاء الاصطناعي</li>
+        <li>${TICK}أسئلة عملائك على قوقل ماب</li>
+        <li>${TICK}تنبيهات فورية وسجل أدائك عبر الزمن</li>
+      </ul>
+      <a class="btn block cta" href="app.html">اشترك</a>
+    </div>
+
+    <div class="plan">
+      <span class="tagd">للفروع والوكالات</span>
+      <h3>الاحترافية</h3>
+      <div class="sub">لإدارة عدة محلات أو فروع من مكان واحد.</div>
+      <div class="price">699<small>ر.س / شهر</small></div>
+      <ul>
+        <li>${TICK}كل مزايا النمو</li>
+        <li>${TICK}عدة محلات أو فروع في حساب واحد</li>
+        <li>${TICK}مقارنة أداء الفروع</li>
+        <li>${TICK}حصص أعلى لكل التحاليل</li>
+        <li>${TICK}أولوية في الدعم</li>
+      </ul>
+      <a class="btn ghost block cta" href="app.html">اشترك</a>
+    </div>
+  </div>
+  <p style="text-align:center;color:var(--ink-3);font-size:13.5px;margin-top:4px">تبدأ بتجربة مجانية قبل أي اشتراك.</p>
+
+  <!-- ===== التقارير المفردة ===== -->
+  <div class="sec-head">
+    <h2>تقارير مفردة</h2>
+    <p>تُشترى بالتقرير، لا تحتاج اشتراكاً، ولا تنتهي بانتهاء الشهر.</p>
+  </div>
+
+  <div class="reports">
+    <div class="rep">
+      <h3>تحليل موقع مشروع</h3>
+      <p>قبل أن تستأجر: المنافسون في المنطقة، ومحيط الموقع، وأين الفرص.</p>
+      <div class="price">10<small>ر.س / تقرير</small></div>
+      <div class="alt">أو 3 تقارير بـ 25 ر.س</div>
+    </div>
+    <div class="rep">
+      <h3>تحليل محل معروض للبيع</h3>
+      <p>قبل أن تدفع التقبيل: هل المحل حيّ أم متوقف، ومشكلته في الإدارة أم الموقع.</p>
+      <div class="price">10<small>ر.س / تقرير</small></div>
+    </div>
+  </div>
+
+  <!-- ===== ملاحظات ===== -->
+  <div class="notes">
+    <h3>معلومات تهمّك</h3>
+    <ul>
+      <li>${TICK}الأسعار بالريال السعودي، ولا تشمل ضريبة القيمة المضافة ما لم يُذكر خلاف ذلك.</li>
+      <li>${TICK}الاشتراك شهري <b>بلا تجديد تلقائي</b> — لا يُخصم منك شيء ما لم تجدّد بنفسك.</li>
+      <li>${TICK}دفع آمن عبر بوابة دفع مرخّصة — لا نحفظ بيانات بطاقتك.</li>
+      <li>${TICK}استرجاع كامل خلال ٧ أيام من الاشتراك وفق <a href="terms.html#refund">سياسة الاسترجاع</a>.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <div>© فلك ٣٦٠ — منصة سعودية للسيو المحلي</div>
+    <div>
+      <a href="terms.html#terms">شروط الاستخدام</a> ·
+      <a href="terms.html#privacy">الخصوصية</a> ·
+      <a href="terms.html#refund">الاسترجاع</a> ·
+      <a href="index.html">الرئيسية</a>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>
