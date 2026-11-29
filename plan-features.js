@@ -180,7 +180,7 @@ function buildSupplierSection() {
               <div class="fk-sup-step"><div class="n">1</div>
                 <div>سجّل منشأتك وارفع سجلك التجاري.</div></div>
               <div class="fk-sup-step"><div class="n">2</div>
-                <div>حدّد قطاعك والمدن التي توصّل إليها، وأضف منتجاتك.</div></div>
+                <div>حدّد قطاعك والmدن التي توصّل إليها، وأضف منتجاتك.</div></div>
               <div class="fk-sup-step"><div class="n">3</div>
                 <div>نراجع طلبك، وتظهر لأصحاب المحلات في نطاقك.</div></div>
             </div>
@@ -328,7 +328,7 @@ function buildFooter() {
         <div class="fk-col">
           <h4>المنصة</h4>
           <a href="index.html#how">كيف تعمل</a>
-          <a href="index.html#pricing">الباقات والأسعار</a>
+          <a href="pricing.html">الباقات والأسعار</a>
           <a href="index.html#reports">التقارير المفردة</a>
           <a href="index.html#faq">أسئلة شائعة</a>
         </div>
