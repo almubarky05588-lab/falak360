@@ -180,7 +180,7 @@ function buildSupplierSection() {
               <div class="fk-sup-step"><div class="n">1</div>
                 <div>سجّل منشأتك وارفع سجلك التجاري.</div></div>
               <div class="fk-sup-step"><div class="n">2</div>
-                <div>حدّد قطاعك والmدن التي توصّل إليها، وأضف منتجاتك.</div></div>
+                <div>حدّد قطاعك والمدن التي توصّل إليها، وأضف منتجاتك.</div></div>
               <div class="fk-sup-step"><div class="n">3</div>
                 <div>نراجع طلبك، وتظهر لأصحاب المحلات في نطاقك.</div></div>
             </div>
