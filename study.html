@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#263A63">
 <title>دراسة الجدوى — فلك ٣٦٠</title>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --canvas:#F4F5F2;--surface:#fff;--ink:#111820;--ink-2:#4A5563;--ink-3:#7C8794;
@@ -21,8 +21,11 @@ body{font-family:var(--f-b);background:var(--canvas);color:var(--ink);line-heigh
 .bar .acts{display:flex;gap:8px}
 .btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 18px;border:0;border-radius:10px;background:var(--brand);
   color:#fff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn[disabled]{opacity:.7;cursor:wait}
+.btn.ready{background:var(--ok)}
 .btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--line-2)}
 .btn svg{width:16px;height:16px}
+.hint{width:100%;font-size:12.5px;color:var(--ok);display:none}
 
 .state{max-width:620px;margin:60px auto;text-align:center;color:var(--ink-2);padding:0 20px}
 .spin{width:22px;height:22px;border:3px solid var(--line-2);border-top-color:var(--brand);border-radius:50%;animation:s .7s linear infinite;margin:0 auto 14px}
@@ -33,7 +36,7 @@ body{font-family:var(--f-b);background:var(--canvas);color:var(--ink);line-heigh
 .cover{border-bottom:2px solid var(--brand);padding-bottom:22px;margin-bottom:26px}
 .cover .brand{display:flex;align-items:center;gap:10px;font-family:var(--f-d);font-weight:600;font-size:17px;color:var(--brand)}
 .cover .brand span{color:var(--ink-3);font-weight:400}
-.cover h1{font-family:var(--f-d);font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:18px;line-height:1.3}
+.cover h1{font-family:var(--f-d);font-size:28px;font-weight:700;margin-top:18px;line-height:1.3}
 .cover .meta{color:var(--ink-3);font-size:13px;margin-top:8px}
 
 .verdict{display:flex;align-items:center;gap:16px;border-radius:12px;padding:18px 20px;margin-bottom:28px}
@@ -62,7 +65,7 @@ ul li::before{content:"";position:absolute;inset-inline-start:4px;top:11px;width
 
 table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:13.5px}
 th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line)}
-th{background:var(--surface-2,#FAFAF8);font-weight:600;color:var(--ink)}
+th{background:#FAFAF8;font-weight:600;color:var(--ink)}
 td.num,th.num{text-align:start;font-family:var(--f-n)}
 tfoot td{font-weight:700;color:var(--brand);border-top:2px solid var(--line-2)}
 
@@ -81,11 +84,17 @@ tfoot td{font-weight:700;color:var(--brand);border-top:2px solid var(--line-2)}
 .sq ul li{font-size:13px;margin-bottom:6px}
 .sq ul li::before{background:currentColor;opacity:.6}
 
-.disc{font-size:12px;color:var(--ink-3);line-height:1.7;background:var(--surface-2,#FAFAF8);border:1px solid var(--line);
+.disc{font-size:12px;color:var(--ink-3);line-height:1.7;background:#FAFAF8;border:1px solid var(--line);
   border-radius:10px;padding:14px 16px;margin-top:28px}
 .foot-line{text-align:center;font-size:12px;color:var(--ink-3);margin-top:18px}
 
-@media print{.bar{display:none}.sheet{box-shadow:none;border:0;margin:0;max-width:100%;padding:24px}body{background:#fff}}
+/* نسخة الـPDF: عرض ثابت بحجم A4 مهما كان حجم الشاشة */
+.pdf-host{position:fixed;top:0;left:-20000px;width:794px;background:#fff;pointer-events:none}
+.pdf-host .sheet{width:794px;max-width:none;margin:0;padding:4px 6px 10px;border:0;border-radius:0;box-shadow:none}
+.pdf-host .kpis{grid-template-columns:repeat(3,1fr)!important}
+.pdf-host .swot{grid-template-columns:1fr 1fr!important}
+
+@media print{.bar{display:none}.sheet{box-shadow:none;border:0;margin:0;max-width:100%;padding:24px}body{background:#fff}.pdf-host{display:none}}
 @media(max-width:560px){.sheet{padding:26px 20px}.kpis{grid-template-columns:1fr}.swot{grid-template-columns:1fr}}
 </style>
 </head>
@@ -94,15 +103,17 @@ tfoot td{font-weight:700;color:var(--brand);border-top:2px solid var(--line-2)}
 <div class="bar">
   <div class="t">دراسة الجدوى</div>
   <div class="acts" id="acts" style="display:none">
-    <button class="btn" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>تحميل PDF</button>
+    <button class="btn" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span id="dlt">تحميل PDF</span></button>
     <button class="btn ghost" id="pr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>طباعة</button>
   </div>
+  <div class="hint" id="hint">الملف جاهز — اضغط «احفظ الملف» ثم اختر «حفظ في الملفات».</div>
 </div>
 
 <div class="state" id="state"><div class="spin"></div>نجهّز الدراسة…</div>
 <div id="out"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script>
 const SUPABASE_URL = "https://dpkvkwcofxeptpzdsjre.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Krja6qX-HGdklghDfTJmjQ_XpmIgBPe";
@@ -116,10 +127,124 @@ function fmtDate(iso){ try{ return new Intl.DateTimeFormat("ar-SA-u-ca-gregory-n
 
 const state = document.getElementById("state");
 const out = document.getElementById("out");
-
 function fail(msg){ state.innerHTML = esc(msg); }
-
 function verdictClass(l){ return /غير/.test(l||"") ? "bad" : /بشروط/.test(l||"") ? "warn" : "ok"; }
+
+const UA = navigator.userAgent;
+const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+// —— إعدادات A4 ——
+const PAGE_W_MM = 210, PAGE_H_MM = 297, MARGIN_MM = 12, FOOT_MM = 7;
+const CONTENT_W_MM = PAGE_W_MM - MARGIN_MM * 2;
+const CONTENT_H_MM = PAGE_H_MM - MARGIN_MM * 2 - FOOT_MM;
+const HOST_W_PX = 794;
+const PX_PER_MM = HOST_W_PX / CONTENT_W_MM;
+const PAGE_H_PX = Math.floor(CONTENT_H_MM * PX_PER_MM);
+
+// نقاط القص المسموحة: بين العناصر، مع إبقاء العنوان مع ما بعده
+function breakPoints(sheet){
+  const base = sheet.getBoundingClientRect().top;
+  const top = (el) => el.getBoundingClientRect().top - base;
+  const pts = [];
+  const kids = [...sheet.children];
+  kids.forEach((el, i) => {
+    const prev = kids[i - 1];
+    const afterHeading = prev && /^H[23]$/.test(prev.tagName);
+    let parts = [el];
+    if (el.tagName === "UL") parts = [...el.children];
+    else if (el.tagName === "TABLE") parts = [...el.querySelectorAll("tr")];
+    else if (el.classList.contains("swot")) parts = [...el.children];
+    parts.forEach((p, j) => {
+      if (j === 0 && afterHeading) return;
+      if (el.tagName === "TABLE" && j === 1) return; // لا تفصل الصف الأول عن رأس الجدول
+      pts.push(Math.round(top(p)) - 2);
+    });
+  });
+  return [...new Set(pts)].filter((y) => y > 0).sort((a, b) => a - b);
+}
+
+function planPages(sheet){
+  const total = Math.ceil(sheet.scrollHeight);
+  const pts = breakPoints(sheet);
+  const pages = [];
+  let start = 0;
+  while (start < total - 4) {
+    const limit = start + PAGE_H_PX;
+    let end;
+    if (limit >= total) end = total;
+    else {
+      const ok = pts.filter((y) => y > start + PAGE_H_PX * 0.35 && y <= limit);
+      end = ok.length ? ok[ok.length - 1] : limit;
+    }
+    pages.push([start, end]);
+    start = end;
+  }
+  return pages;
+}
+
+let prepared = null;
+
+async function buildPdf(btnText){
+  const src = document.getElementById("sheet");
+  const host = document.createElement("div");
+  host.className = "pdf-host";
+  host.innerHTML = src.outerHTML.replace('id="sheet"', 'id="pdf-sheet"');
+  document.body.appendChild(host);
+  const sheet = host.querySelector("#pdf-sheet");
+
+  try {
+    if (document.fonts?.ready) await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    const pages = planPages(sheet);
+    let fontEmbedCSS;
+    try { fontEmbedCSS = await htmlToImage.getFontEmbedCSS(sheet); } catch { fontEmbedCSS = undefined; }
+
+    const renderSlice = (s, e) => htmlToImage.toCanvas(sheet, {
+      width: HOST_W_PX, height: e - s, pixelRatio: 2, backgroundColor: "#ffffff",
+      fontEmbedCSS, cacheBust: false,
+      style: { transform: `translateY(-${s}px)`, transformOrigin: "top" },
+    });
+
+    // Safari يرسم أول مرة أحياناً بدون الخطوط — تسخين قبل الرسم الفعلي
+    try { await renderSlice(pages[0][0], pages[0][1]); } catch { /* */ }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait", compress: true });
+
+    for (let i = 0; i < pages.length; i++) {
+      btnText(`نجهّز الملف… ${i + 1}/${pages.length}`);
+      const [s, e] = pages[i];
+      const canvas = await renderSlice(s, e);
+      const img = canvas.toDataURL("image/jpeg", 0.92);
+      if (i > 0) doc.addPage();
+      doc.addImage(img, "JPEG", MARGIN_MM, MARGIN_MM, CONTENT_W_MM, (e - s) / PX_PER_MM, undefined, "FAST");
+      doc.setFontSize(8); doc.setTextColor(140);
+      doc.text(`${i + 1} / ${pages.length}`, PAGE_W_MM / 2, PAGE_H_MM - MARGIN_MM / 2, { align: "center" });
+      doc.text("falak360.net", MARGIN_MM, PAGE_H_MM - MARGIN_MM / 2);
+    }
+    return doc.output("blob");
+  } finally {
+    host.remove();
+  }
+}
+
+function saveViaLink(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+async function saveFile(p){
+  const file = new File([p.blob], p.name, { type: "application/pdf" });
+  if (IS_IOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: p.name }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  saveViaLink(p.blob, p.name);
+}
 
 function render(row){
   const s = row.study || {};
@@ -202,17 +327,37 @@ function render(row){
 
   state.style.display = "none";
   document.getElementById("acts").style.display = "flex";
-
   document.getElementById("pr").onclick = () => window.print();
-  document.getElementById("dl").onclick = () => {
-    const el = document.getElementById("sheet");
-    const name = `دراسة-جدوى-${(row.activity||"مشروع").replace(/\s+/g,"-")}.pdf`;
-    html2pdf().set({
-      margin:[8,8,8,8], filename:name, image:{type:"jpeg",quality:0.96},
-      html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff"},
-      jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
-      pagebreak:{mode:["css","legacy"]},
-    }).from(el).save();
+
+  const btn = document.getElementById("dl");
+  const btnLabel = document.getElementById("dlt");
+  const hint = document.getElementById("hint");
+  const name = `دراسة-جدوى-${(row.activity||"مشروع").replace(/\s+/g,"-")}.pdf`;
+  let busy = false;
+
+  btn.onclick = async () => {
+    if (busy) return;
+    if (prepared) { await saveFile(prepared); return; }
+    busy = true; btn.disabled = true;
+    try {
+      const blob = await buildPdf((t) => { btnLabel.textContent = t; });
+      prepared = { blob, name };
+      if (IS_IOS) {
+        // Safari يشترط ضغطة جديدة لفتح قائمة الحفظ بعد التجهيز
+        btnLabel.textContent = "احفظ الملف";
+        btn.classList.add("ready");
+        hint.style.display = "block";
+      } else {
+        btnLabel.textContent = "تحميل PDF";
+        saveViaLink(blob, name);
+      }
+    } catch (e) {
+      console.error(e);
+      btnLabel.textContent = "تعذّر — حاول مجدداً";
+      setTimeout(() => { btnLabel.textContent = "تحميل PDF"; }, 2500);
+    } finally {
+      busy = false; btn.disabled = false;
+    }
   };
 }
 
