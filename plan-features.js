@@ -133,7 +133,7 @@ function addSupplierBtn() {
 /* ---------------- قسم الموردين ---------------- */
 function buildSupplierSection() {
   if (document.getElementById("fkSupSec")) return;
-  const anchor = document.getElementById("reports") || document.getElementById("faq");
+  const anchor = document.getElementById("pricing") || document.getElementById("faq");
   if (!anchor) return;
 
   anchor.insertAdjacentHTML("afterend", `
@@ -329,7 +329,10 @@ function buildFooter() {
           <h4>المنصة</h4>
           <a href="index.html#how">كيف تعمل</a>
           <a href="pricing.html">الباقات والأسعار</a>
-          <a href="index.html#reports">التقارير المفردة</a>
+          <a href="index.html#studies">الدراسات</a>
+          <a href="feasibility-study.html">دراسة الجدوى</a>
+          <a href="location-study.html">دراسة موقع مشروع</a>
+          <a href="shop-study.html">تقييم محل للتقبيل</a>
           <a href="index.html#faq">أسئلة شائعة</a>
         </div>
 
