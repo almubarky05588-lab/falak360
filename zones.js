@@ -10,6 +10,7 @@ const MODULES = [
   "./keyword-intel.js",
   "./alt-sites.js",
   "./profile-qa.js",
+  "./feasibility.js",
 ];
 
 MODULES.forEach((m) => {
