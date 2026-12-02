@@ -103,6 +103,28 @@ h1 em{font-style:normal;color:var(--brand);font-family:var(--f-n);font-weight:60
 .sec-head p{color:var(--ink-2);margin-top:12px;font-size:16.5px}
 .center{margin-inline:auto;text-align:center}
 
+/* ---------- الدراسات ---------- */
+.studies{padding:58px 0;background:var(--surface);border-block:1px solid var(--line)}
+.st-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+@media(max-width:900px){.st-grid{grid-template-columns:1fr}}
+.st{position:relative;display:flex;flex-direction:column;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px 22px}
+.st.top{border:2px solid var(--brand);background:var(--surface);box-shadow:0 14px 40px rgba(38,58,99,.12)}
+.st .badge{position:absolute;top:-12px;inset-inline-start:20px;background:var(--brand);color:#fff;font-size:12px;font-weight:600;padding:3px 12px;border-radius:var(--r-full)}
+.st .when{font-size:12.5px;font-weight:600;color:var(--brand);background:var(--brand-tint);align-self:flex-start;padding:3px 11px;border-radius:var(--r-full)}
+.st h3{font-family:var(--f-d);font-size:19px;font-weight:600;margin-top:12px;line-height:1.45}
+.st p.d{font-size:14.5px;color:var(--ink-2);margin-top:8px;line-height:1.8}
+.st ul{list-style:none;margin:14px 0 16px}
+.st li{display:flex;gap:8px;font-size:14px;color:var(--ink-2);margin-bottom:7px;line-height:1.7}
+.st li svg{flex:0 0 auto;width:15px;height:15px;margin-top:5px;color:var(--ok)}
+.st .pr{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:baseline;gap:6px}
+.st .pr b{font-family:var(--f-n);font-size:26px;font-weight:600;color:var(--brand)}
+.st .pr span{font-size:13px;color:var(--ink-3)}
+.st .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.st .copy{margin-top:12px;background:none;border:0;font:inherit;font-size:13px;color:var(--ink-3);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.st .copy svg{width:14px;height:14px}
+.st .copy:hover{color:var(--brand)}
+.st .copy.copied{color:var(--ok);font-weight:600}
+
 .problem{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 @media(max-width:800px){.problem{grid-template-columns:1fr}}
 .p-card{border:1px solid var(--line);border-radius:var(--r-lg);padding:24px;background:var(--surface-2)}
@@ -134,18 +156,9 @@ h1 em{font-style:normal;color:var(--brand);font-family:var(--f-n);font-weight:60
 .tick{flex:0 0 auto;margin-top:5px;width:15px;height:15px;color:var(--ok)}
 .dash{flex:0 0 auto;margin-top:5px;width:15px;height:15px;color:var(--line-2)}
 .feats li.off{color:var(--ink-3)}
-
-.extra{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:22px}
-@media(max-width:900px){.extra{grid-template-columns:1fr}}
-.ex .btn{margin-top:14px}
 .plan .feats li svg{flex:0 0 auto;margin-top:5px;width:15px;height:15px;color:var(--ok)}
 .pz-load{color:var(--ink-3);font-size:14px;text-align:center;padding:30px 0}
 [hidden]{display:none!important}
-.ex{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px}
-.ex h4{font-family:var(--f-d);font-size:16.5px;font-weight:600}
-.ex .p{font-family:var(--f-n);font-size:22px;font-weight:600;margin:10px 0 3px;color:var(--brand)}
-.ex .s{font-size:13px;color:var(--ink-3)}
-.ex p.d{font-size:14px;color:var(--ink-2);margin-top:12px;line-height:1.75}
 
 .faq{padding:56px 0}
 .q-item{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:18px 20px;margin-bottom:10px}
@@ -178,6 +191,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
       فلك <span>٣٦٠</span>
     </div>
     <nav class="nav-links">
+      <a href="#studies">الدراسات</a>
       <a href="#how" data-c="site.nav_how">كيف تعمل</a>
       <a href="pricing.html" data-c="site.nav_pricing">الأسعار</a>
       <a href="#faq" data-c="site.nav_faq">أسئلة</a>
@@ -198,7 +212,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
       </p>
       <div class="hero-cta">
         <a class="btn" href="app.html" data-c="site.cta1">افحص محلك</a>
-        <a class="btn ghost" href="pricing.html" data-c="site.cta2">شاهد الباقات</a>
+        <a class="btn ghost" href="#studies">تبي تفتح مشروع؟ شوف الدراسات</a>
       </div>
       <div class="hero-note" data-c="site.hero_note">قياس فعلي من كل نقطة · تقرير خلال دقيقة</div>
     </div>
@@ -233,6 +247,70 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
         <div class="fn">49</div>
         <div class="fl">نقطة بحث نقيس ترتيبك منها حول محلك</div>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="studies" id="studies">
+  <div class="wrap">
+    <div class="sec-head center">
+      <h2>دراسات تُشترى مرة واحدة — بلا اشتراك</h2>
+      <p>قبل أن تستأجر أو تشتري أو تستثمر: قرارك مبني على بيانات حقيقية من السوق، لا على التخمين.</p>
+    </div>
+    <div class="st-grid">
+
+      <div class="st">
+        <span class="when">قبل الإيجار</span>
+        <h3>دراسة موقع مشروع</h3>
+        <p class="d">حدّد الموقع واكتب نشاطك، ونكشف لك هل الموقع يستحق عقد الإيجار.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span>المنافسون حولك بالاسم والتقييم والمسافة</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span>القوة الشرائية وما يجلب الناس للمنطقة</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span>درجة جاذبية من ١٠٠ وثغرات السوق</span></li>
+        </ul>
+        <div class="pr"><b data-price="location:1">10</b><span>ريال · تقرير واحد</span></div>
+        <div class="acts">
+          <a class="btn ghost sm" href="location-study.html">اعرف أكثر</a>
+          <a class="btn sm" href="app.html?go=site">ابدأ</a>
+        </div>
+        <button class="copy" data-copy="location-study.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>انسخ رابط الدراسة</button>
+      </div>
+
+      <div class="st top">
+        <span class="badge">الأشمل</span>
+        <span class="when">قبل الاستثمار</span>
+        <h3>دراسة الجدوى</h3>
+        <p class="d">دراسة احترافية كاملة لمشروعك مبنية على أرقام موقعك الحقيقية، في ملف PDF.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span>السوق والتشغيل والمالية والمخاطر</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span>نقطة التعادل وربح السنة الأولى</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span>تحليل SWOT وحكم نهائي واضح</span></li>
+        </ul>
+        <div class="pr"><b data-price="feasibility">300</b><span>ريال · دراسة كاملة</span></div>
+        <div class="acts">
+          <a class="btn ghost sm" href="feasibility-study.html">اعرف أكثر</a>
+          <a class="btn sm" href="app.html?go=feas">ابدأ</a>
+        </div>
+        <button class="copy" data-copy="feasibility-study.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>انسخ رابط الدراسة</button>
+      </div>
+
+      <div class="st">
+        <span class="when">قبل التقبيل</span>
+        <h3>تقييم محل معروض للبيع</h3>
+        <p class="d">قبل أن تدفع مبلغ التقبيل: هل المحل حيّ أم متوقف، ومشكلته في الإدارة أم الموقع.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span>نبض المحل الحقيقي في آخر ٩٠ يوماً</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span>شكاوى عملائه وهل تُعالج</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span>أسئلة للبائع ونقاط تفاوض جاهزة</span></li>
+        </ul>
+        <div class="pr"><b data-price="acquisition:1">10</b><span>ريال · تقرير واحد</span></div>
+        <div class="acts">
+          <a class="btn ghost sm" href="shop-study.html">اعرف أكثر</a>
+          <a class="btn sm" href="app.html?go=buy">ابدأ</a>
+        </div>
+        <button class="copy" data-copy="shop-study.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>انسخ رابط الدراسة</button>
+      </div>
+
     </div>
   </div>
 </section>
@@ -315,14 +393,6 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
   </div>
 </section>
 
-<section class="wrap pillars" id="reports" data-sec="show.site_reports" style="padding-top:56px">
-  <div class="sec-head center">
-    <h2 data-c="site.reports_title">تقارير تُشترى مرة واحدة</h2>
-    <p data-c="site.reports_sub">بلا اشتراك — تدفع مقابل التقرير فقط.</p>
-  </div>
-  <div class="extra" id="reportsBox"></div>
-</section>
-
 <section class="wrap faq" id="faq" data-sec="show.site_faq">
   <div class="sec-head"><h2 data-c="site.faq_title">أسئلة قبل أن تبدأ</h2></div>
 
@@ -349,6 +419,11 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
   <div class="q-item">
     <div class="qq" data-c="site.q5">ماذا لو ألغيت الاشتراك؟</div>
     <div class="aa" data-c="site.a5">الاشتراك شهري ويُلغى متى شئت. بياناتك وتقاريرك تبقى متاحة لك حتى نهاية المدة المدفوعة.</div>
+  </div>
+
+  <div class="q-item">
+    <div class="qq">هل أحتاج اشتراكاً لطلب دراسة؟</div>
+    <div class="aa">لا. الدراسات (موقع مشروع، محل معروض للبيع، دراسة الجدوى) تُشترى مرة واحدة بلا اشتراك، وتبقى محفوظة في حسابك.</div>
   </div>
 </section>
 
@@ -391,10 +466,9 @@ async function applyTexts() {
   } catch { /* تبقى النصوص الأصلية */ }
 }
 
-/* الباقات والتقارير من قاعدة البيانات */
+/* الباقات من قاعدة البيانات (أسعار الدراسات يملؤها studies.js) */
 async function applyPricing() {
   const box = document.getElementById("plansBox");
-  const rep = document.getElementById("reportsBox");
   try {
     const { data } = await sb.rpc("public_pricing");
     if (!data) throw 0;
@@ -410,22 +484,6 @@ async function applyPricing() {
         <a class="btn${p.featured ? "" : " ghost"} block" href="app.html">${esc(cta)}</a>
         <ul class="feats">${(p.bullets || []).map((f) => `<li>${tick}<span>${esc(f)}</span></li>`).join("")}</ul>
       </div>`).join("") || "";
-
-    const one = (kind) => (data.reports || []).filter((r) => r.kind === kind).sort((a, b) => a.qty - b.qty);
-    const rcta = document.querySelector('[data-c="site.report_cta"]')?.textContent || "اطلب التقرير";
-    rep.innerHTML = [["location", "تقرير موقع مشروع"], ["acquisition", "تقرير محل معروض للبيع"]].map(([k, title]) => {
-      const list = one(k);
-      if (!list.length) return "";
-      const first = list[0];
-      const more = list.slice(1).map((r) => `${r.label} بـ ${r.price} ريال`).join(" · ");
-      return `<div class="ex">
-        <h4>${title}</h4>
-        <div class="p">${first.price} ريال</div>
-        <div class="s">${esc(first.label)} · بلا اشتراك${more ? ` · ${esc(more)}` : ""}</div>
-        <p class="d">${esc(first.tagline || "")}</p>
-        <a class="btn ghost block" href="app.html">${esc(rcta)}</a>
-      </div>`;
-    }).join("");
   } catch {
     box.innerHTML = `<div class="pz-load">تعذّر تحميل الباقات — حدّث الصفحة.</div>`;
   }
@@ -451,6 +509,7 @@ document.getElementById("gridmap").innerHTML = ranks.map((r, i) =>
     : `<div class="dot" style="color:${color(r)};animation-delay:${i * 22}ms"><span class="dnum">${r ?? "؟"}</span></div>`
 ).join("");
 </script>
+<script src="studies.js" defer></script>
 <script type="module" src="plan-features.js"></script>
 </body>
 </html>
