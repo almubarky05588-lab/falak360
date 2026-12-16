@@ -23,7 +23,7 @@
   --f-n:'IBM Plex Mono',monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:clip}
 body{font-family:var(--f-b);background:var(--canvas);color:var(--ink);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
 a{color:inherit;text-decoration:none}
@@ -229,6 +229,55 @@ section.blk{padding:96px 0}
 .q-item .aa{font-size:15.5px;color:var(--ink-2);padding:0 4px 22px;line-height:1.85}
 
 footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size:13.5px;color:var(--ink-3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+/* ===== حركة إضافية ===== */
+/* كلمة تتبدّل في العنوان */
+.rot{display:inline-grid;vertical-align:bottom;overflow:hidden;height:1.18em;position:relative;z-index:0}
+.rot::after{content:"";position:absolute;inset-inline:-4px;bottom:.08em;height:.32em;background:var(--sun);border-radius:6px;z-index:-1}
+.rot b{grid-area:1/1;font-weight:700;white-space:nowrap;transform:translateY(110%);opacity:0;transition:transform .6s cubic-bezier(.7,0,.2,1),opacity .4s}
+.rot b.on{transform:none;opacity:1}
+.rot b.out{transform:translateY(-110%);opacity:0}
+
+/* شريط عريض مائل */
+.ribbon{position:relative;margin:50px 0 0;height:190px;overflow:hidden}
+.ribbon .band{position:absolute;inset-inline:-5%;top:50%;padding:22px 0;overflow:hidden;white-space:nowrap}
+.ribbon .b1{background:var(--brand);transform:translateY(-50%) rotate(-3deg);z-index:2}
+.ribbon .b2{background:var(--sun);transform:translateY(-50%) rotate(2.5deg);z-index:1}
+.ribbon .tk{display:inline-flex;width:max-content;animation:mq 26s linear infinite}
+.ribbon .b2 .tk{animation-direction:reverse;animation-duration:32s}
+.ribbon .tk span{font-family:var(--f-d);font-size:clamp(26px,3.6vw,40px);font-weight:700;padding:0 26px;display:inline-flex;align-items:center;gap:26px}
+.ribbon .b1 span{color:#fff}
+.ribbon .b1 s{color:#8FA0C2;text-decoration:line-through;text-decoration-color:var(--sun);text-decoration-thickness:4px}
+.ribbon .b1 em{font-style:normal;color:var(--sun)}
+.ribbon .b2 span{color:var(--ink)}
+.ribbon .tk span::after{content:"✦";font-size:.6em;opacity:.7}
+
+/* كشف الكلمات */
+.wd{display:inline-block;opacity:0;transform:translateY(.5em);filter:blur(8px);transition:opacity .6s,transform .6s cubic-bezier(.2,.7,.2,1),filter .6s}
+.split.in .wd{opacity:1;transform:none;filter:none}
+
+/* البطاقات المكدّسة */
+@media(min-width:821px){
+  .svc.stack{display:block}
+  .svc.stack .sv{position:sticky;margin-bottom:22px;min-height:250px;display:grid;grid-template-columns:auto 1fr;gap:6px 26px;align-items:start;padding:40px 44px}
+  .svc.stack .sv .ic{grid-row:span 3;width:72px;height:72px;border-radius:20px}
+  .svc.stack .sv .ic svg{width:34px;height:34px}
+  .svc.stack .sv h3{margin-top:0;font-size:30px}
+  .svc.stack .sv p{font-size:17px;max-width:620px}
+  .svc.stack .sv:nth-child(1){top:90px}
+  .svc.stack .sv:nth-child(2){top:110px}
+  .svc.stack .sv:nth-child(3){top:130px}
+  .svc.stack .sv:nth-child(4){top:150px}
+  .svc.stack .sv:hover{transform:none}
+}
+.svc .sv:nth-child(3){background:var(--sun-tint);border-color:#F0DDB0}
+
+/* الجهاز يطفو */
+.float{animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.pn{transition:transform .3s,border-color .3s}
+.pn:hover{transform:translateY(-6px);border-color:var(--sun)}
+@media (prefers-reduced-motion:reduce){.float,.ribbon .tk,.mq{animation:none}.wd{opacity:1;transform:none;filter:none}}
 </style>
 </head>
 <body>
@@ -263,7 +312,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
   <div class="wrap hero-grid">
     <div>
       <div class="pill-tag"><i></i><span data-c="home.tag">منصة سعودية للسيو المحلي</span></div>
-      <h1 data-c="home.h1" data-html>محلك في الخرائط…<br>بس <span class="hl">محد يشوفه؟</span></h1>
+      <h1>محلك في الخرائط…<br>بس محد <span class="rot" id="rot"><b class="on">يشوفه؟</b><b>يلقاه؟</b><b>يوصله؟</b><b>يختاره؟</b></span></h1>
       <p class="lead" data-c="home.lead">نقيس ترتيبك من كل شارع حولك، ونقول لك وين تختفي، ومين ياخذ عملاءك، ووش تسوي بكرة.</p>
 
       <div class="strike-row" aria-label="ما يطلع، منافسك قبلك، ما تدري ليش — فلك يحلّها">
@@ -283,7 +332,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
       </div>
     </div>
 
-    <div class="rv">
+    <div class="rv"><div class="float">
       <div class="device">
         <div class="device-bar">
           <div class="dots"><i></i><i></i><i></i></div>
@@ -308,7 +357,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
           </div>
         </div>
       </div>
-    </div>
+    </div></div>
   </div>
 
   <div class="marquee" aria-hidden="true">
@@ -321,26 +370,31 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
 <section class="blk" style="padding-top:70px">
   <div class="wrap">
     <div class="head rv">
-      <h2 class="big">ترتيبك <span class="hl">مو رقم واحد</span></h2>
+      <h2 class="big split">ترتيبك <span class="hl">مو رقم واحد</span></h2>
       <p class="sub">عند باب محلك يمكن تطلع الأول، وعلى بعد كيلو تختفي. عشان كذا نقيسه من كل مكان يبحث منه عميلك.</p>
     </div>
     <div class="facts">
-      <div class="fact rv"><div class="n">49</div><div class="l">نقطة بحث حول محلك نقيس منها ترتيبك</div></div>
-      <div class="fact rv"><div class="n">11</div><div class="l">عنصر نفحصه في ملفك التجاري</div></div>
+      <div class="fact rv"><div class="n"><span data-count="49">0</span></div><div class="l">نقطة بحث حول محلك نقيس منها ترتيبك</div></div>
+      <div class="fact rv"><div class="n"><span data-count="11">0</span></div><div class="l">عنصر نفحصه في ملفك التجاري</div></div>
       <div class="fact rv"><div class="n">1<small>دقيقة</small></div><div class="l">وتطلع لك خريطة ظهورك كاملة</div></div>
       <div class="fact rv"><div class="n">0</div><div class="l">خبرة تقنية تحتاجها — كله بالعربي</div></div>
     </div>
   </div>
 </section>
 
+<div class="ribbon" aria-hidden="true">
+  <div class="band b2"><div class="tk" id="tk2"></div></div>
+  <div class="band b1"><div class="tk" id="tk1"></div></div>
+</div>
+
 <!-- ============ وش تحتاج نشيل عنك ============ -->
 <section class="blk" id="how" data-sec="show.site_how" style="padding-top:20px">
   <div class="wrap">
     <div class="head rv">
-      <h2 class="big">وش تحتاج <span class="hl">نشيل عنك؟</span></h2>
+      <h2 class="big split">وش تحتاج <span class="hl">نشيل عنك؟</span></h2>
       <p class="sub">أربع أشياء تشغل بال كل صاحب محل. نقيسها لك ونعطيك الخطوة الجاية بالضبط.</p>
     </div>
-    <div class="svc">
+    <div class="svc stack">
       <div class="sv dark rv">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-7-6.1-7-12a7 7 0 0 1 14 0c0 5.9-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
         <h3>ترتيبك على الخريطة</h3>
@@ -373,7 +427,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
 <section class="blk" data-sec="show.site_problems" style="padding-top:10px">
   <div class="wrap">
     <div class="pain-wrap rv">
-      <h2 class="big">وش يصير لو تكمل<br>وأنت ما تدري؟</h2>
+      <h2 class="big split">وش يصير لو تكمل<br>وأنت ما تدري؟</h2>
       <p class="sub">المشكلة إن كل هذا يصير بصمت، وما تحس فيه إلا لما يقل الدخل.</p>
       <div class="pains">
         <div class="pn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/></svg><b>تختفي من البحث</b><span>تطلع عند بابك بس، والحي اللي جنبك ما يدري عنك.</span></div>
@@ -394,7 +448,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
 <section class="blk" id="studies" style="padding-top:20px">
   <div class="wrap">
     <div class="head rv">
-      <h2 class="big">تبي تفتح مشروع؟<br><span class="hl">لا تخمّن.</span></h2>
+      <h2 class="big split">تبي تفتح مشروع؟<br><span class="hl">لا تخمّن.</span></h2>
       <p class="sub">دراسات تدفعها مرة وحدة بلا اشتراك. قرارك يكون مبني على أرقام السوق الحقيقية قبل ما توقّع عقد أو تدفع تقبيل.</p>
     </div>
     <div class="st-grid">
@@ -459,7 +513,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
 <section class="blk" id="pricing" data-sec="show.site_pricing" style="padding-top:20px">
   <div class="wrap">
     <div class="head center rv" style="text-align:center">
-      <h2 class="big">باقات واضحة،<br><span class="hl">بلا التزام</span></h2>
+      <h2 class="big split">باقات واضحة،<br><span class="hl">بلا التزام</span></h2>
       <p class="sub center" data-c="site.pricing_sub">اشتراك شهري يُلغى في أي وقت. الأسعار لا تشمل ضريبة القيمة المضافة.</p>
     </div>
     <div class="plans" id="plansBox">
@@ -473,7 +527,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
   <div class="wrap">
     <div class="lead-box rv">
       <div>
-        <h2 class="big">إذا وصلت لهنا…<br>أكيد عندك محل!</h2>
+        <h2 class="big split">إذا وصلت لهنا…<br>أكيد عندك محل!</h2>
         <p>اكتب اسمه، ونطلّع لك خريطة ظهورك خلال دقيقة. الفحص الأول علينا.</p>
       </div>
       <form class="lead-form" data-shop>
@@ -489,7 +543,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
 <!-- ============ الأسئلة ============ -->
 <section class="blk" id="faq" data-sec="show.site_faq" style="padding-top:20px">
   <div class="wrap">
-    <div class="head center rv" style="text-align:center"><h2 class="big">أسئلة قبل <span class="hl">ما تبدأ</span></h2></div>
+    <div class="head center rv" style="text-align:center"><h2 class="big split">أسئلة قبل <span class="hl">ما تبدأ</span></h2></div>
     <div class="faq-list">
       <details class="q-item"><summary data-c="site.q1">هل الترتيب الذي تعرضونه حقيقي؟</summary><div class="aa" data-c="site.a1">نعم. لا نخمّن ولا نحسب ترتيباً خاصاً بنا — نقيس من إحداثيات كل نقطة، فتحصل على النتيجة كما تظهر لمن يبحث من هناك.</div></details>
       <details class="q-item"><summary data-c="site.q2">هل ترفعون ترتيبي؟</summary><div class="aa" data-c="site.a2">لا أحد يستطيع ضمان ذلك، ومن يَعِدك به فهو يبالغ. ما نقدّمه: قياس دقيق لوضعك، وتشخيص لأسباب تأخّرك، وخطوات مثبتة الأثر تنفّذها بنفسك — وقياس النتيجة بعدها.</div></details>
@@ -531,13 +585,70 @@ document.querySelectorAll("form[data-shop]").forEach((f) => f.addEventListener("
   location.href = "app.html";
 }));
 
+
+/* كلمة العنوان تتبدّل */
+(() => {
+  const w = [...document.querySelectorAll("#rot b")]; let i = 0;
+  if (!w.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  setInterval(() => {
+    const cur = w[i], nx = w[(i + 1) % w.length];
+    cur.classList.remove("on"); cur.classList.add("out");
+    nx.classList.remove("out"); nx.classList.add("on");
+    setTimeout(() => cur.classList.remove("out"), 650);
+    i = (i + 1) % w.length;
+  }, 2200);
+})();
+
+/* الشرائط العريضة */
+(() => {
+  const a = `<span><s>ما يطلع</s></span><span><s>منافسك قبلك</s></span><span><s>ما تدري ليش</s></span><span><em>فلك يحلّها!</em></span>`;
+  const b = `<span>ترتيبك</span><span>ملفك</span><span>مراجعاتك</span><span>منافسينك</span><span>دراسة موقعك</span>`;
+  document.getElementById("tk1").innerHTML = a.repeat(4);
+  document.getElementById("tk2").innerHTML = b.repeat(4);
+})();
+
+/* تقسيم العناوين لكلمات */
+document.querySelectorAll(".split").forEach((h) => {
+  let k = 0;
+  const walk = (n) => [...n.childNodes].forEach((c) => {
+    if (c.nodeType === 3) {
+      const f = document.createDocumentFragment();
+      c.textContent.split(/(\s+)/).forEach((t) => {
+        if (!t) return;
+        if (/^\s+$/.test(t)) { f.append(t); return; }
+        const s = document.createElement("span"); s.className = "wd"; s.textContent = t;
+        s.style.transitionDelay = `${(k++) * 70}ms`; f.append(s);
+      });
+      c.replaceWith(f);
+    } else if (c.nodeType === 1 && c.tagName !== "BR") walk(c);
+  });
+  walk(h);
+});
+
+/* العدّادات */
+const countUp = (el) => {
+  const to = +el.dataset.count, t0 = performance.now(), d = 1400;
+  const step = (t) => { const p = Math.min(1, (t - t0) / d); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+};
+
 /* الهيدر + الظهور مع التمرير */
 const hdr = document.getElementById("hdr");
 addEventListener("scroll", () => hdr.classList.toggle("sc", scrollY > 8), { passive: true });
 const io = new IntersectionObserver((es) => es.forEach((e) => {
-  if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  if (e.isIntersecting) { e.target.classList.add("in"); e.target.querySelectorAll("[data-count]").forEach(countUp); io.unobserve(e.target); }
 }), { threshold: .12 });
 document.querySelectorAll(".rv").forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 70}ms`; io.observe(el); });
+document.querySelectorAll(".split").forEach((el) => io.observe(el));
+
+/* نقاط الخريطة تتبدّل كأنها تقيس */
+setInterval(() => {
+  const dots = [...document.querySelectorAll("#gridmap .dot:not(.me)")];
+  const d = dots[Math.floor(Math.random() * dots.length)]; if (!d) return;
+  const r = [1,2,3,4,5,6,8,9,12,null][Math.floor(Math.random() * 10)];
+  d.style.animation = "none"; d.offsetWidth; d.style.animation = "pop .4s";
+  d.style.color = color(r); d.querySelector(".dnum").textContent = r ?? "؟";
+}, 900);
 </script>
 <script type="module">
 let sb;
