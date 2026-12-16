@@ -156,18 +156,23 @@ section.blk{padding:96px 0}
 .sv.dark .out::before{color:#fff}
 
 /* ---------- لو تكمل بدون ما تدري ---------- */
-.pain-wrap{background:var(--ink);color:#fff;border-radius:var(--r-xl);padding:70px 46px}
-@media(max-width:700px){.pain-wrap{padding:50px 22px}}
-.pain-wrap .big{color:#fff}
-.pain-wrap .sub{color:#A9B3C1}
+.pain-wrap{background:transparent;color:var(--ink);padding:0}
+
+.pain-wrap .big{color:var(--ink)}
+.pain-wrap .sub{color:var(--ink-2)}
 .pains{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:40px}
 @media(max-width:980px){.pains{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.pains{grid-template-columns:1fr}}
-.pn{border:1px solid rgba(255,255,255,.12);border-radius:var(--r-lg);padding:22px 18px;background:rgba(255,255,255,.03)}
-.pn svg{width:30px;height:30px;color:var(--sun)}
-.pn b{display:block;font-family:var(--f-d);font-size:17px;font-weight:600;margin-top:14px;line-height:1.45}
-.pn span{display:block;font-size:13.5px;color:#A9B3C1;margin-top:8px;line-height:1.7}
-.pain-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:40px;padding-top:30px;border-top:1px solid rgba(255,255,255,.12)}
+.pn{position:relative;overflow:hidden;border-radius:24px;padding:24px 20px;background:var(--brand);color:#fff}
+.pn:nth-child(even){background:var(--sun);color:var(--ink)}
+.pn::after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;inset-inline-end:-50px;bottom:-60px;background:currentColor;opacity:.1;pointer-events:none}
+.pn .mk{width:54px;height:54px;border-radius:17px;display:flex;align-items:center;justify-content:center;background:var(--sun);color:var(--brand)}
+.pn:nth-child(even) .mk{background:var(--ink);color:var(--sun)}
+.pn svg{width:28px;height:28px}
+.pn b{display:block;font-family:var(--f-d);font-size:18px;font-weight:700;margin-top:18px;line-height:1.45}
+.pn span{display:block;font-size:13.5px;color:#C9D3E6;margin-top:8px;line-height:1.7}
+.pn:nth-child(even) span{color:#3B3320}
+.pain-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:18px;padding:26px 30px;border-radius:24px;background:var(--brand);color:#fff}
 .pain-cta p{font-family:var(--f-d);font-size:21px;font-weight:600}
 
 /* ---------- الدراسات ---------- */
@@ -276,7 +281,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
 .float{animation:float 6s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 .pn{transition:transform .3s,border-color .3s}
-.pn:hover{transform:translateY(-6px);border-color:var(--sun)}
+.pn:hover{transform:translateY(-6px) rotate(-.6deg)}
 @media (prefers-reduced-motion:reduce){.float,.ribbon .tk,.mq{animation:none}.wd{opacity:1;transform:none;filter:none}}
 </style>
 </head>
@@ -430,11 +435,11 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
       <h2 class="big split">وش يصير لو تكمل<br>وأنت ما تدري؟</h2>
       <p class="sub">المشكلة إن كل هذا يصير بصمت، وما تحس فيه إلا لما يقل الدخل.</p>
       <div class="pains">
-        <div class="pn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/></svg><b>تختفي من البحث</b><span>تطلع عند بابك بس، والحي اللي جنبك ما يدري عنك.</span></div>
-        <div class="pn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg><b>منافسك يسبقك</b><span>مو لأنه أحسن، لأنه مرتب ملفه وأنت لا.</span></div>
-        <div class="pn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><b>تقييمك ينزل</b><span>شكوى تتكرر ومحد يرد عليها، والتقييم ينزل شوي شوي.</span></div>
-        <div class="pn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><b>تصرف على الغلط</b><span>إعلانات وتسويق، والمشكلة أصلاً في ملفك.</span></div>
-        <div class="pn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><b>ما تدري ليش</b><span>تحس إن الشغل خف، بس ما عندك رقم يقول لك السبب.</span></div>
+        <div class="pn"><div class="mk"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M10.5 2a8.5 8.5 0 0 1 6.8 13.6l4.3 4.3a1.2 1.2 0 0 1-1.7 1.7l-4.3-4.3A8.5 8.5 0 1 1 10.5 2Zm-3.5 7.3a1.2 1.2 0 0 0 0 2.4h7a1.2 1.2 0 0 0 0-2.4z"/></svg></div><b>تختفي من البحث</b><span>تطلع عند بابك بس، والحي اللي جنبك ما يدري عنك.</span></div>
+        <div class="pn"><div class="mk"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1.7.7l-1.6-1.6-5 5a1.5 1.5 0 0 1-2.1 0L9 11.5l-5.4 5.4a1.5 1.5 0 0 1-2.1-2.1l6.4-6.5a1.5 1.5 0 0 1 2.1 0l2.6 2.6 3.9-3.9-1.6-1.6A1 1 0 0 1 15 5Z"/><rect x="3" y="19" width="18" height="2.4" rx="1.2" opacity=".5"/></svg></div><b>منافسك يسبقك</b><span>مو لأنه أحسن، لأنه مرتب ملفه وأنت لا.</span></div>
+        <div class="pn"><div class="mk"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.1 2.6a1 1 0 0 1 1.8 0l2.5 5.2 5.7.8a1 1 0 0 1 .6 1.7l-4.2 4 1 5.7a1 1 0 0 1-1.5 1L12 18.3 6.9 21a1 1 0 0 1-1.5-1l1-5.7-4.2-4a1 1 0 0 1 .6-1.7l5.7-.8z"/></svg></div><b>تقييمك ينزل</b><span>شكوى تتكرر ومحد يرد عليها، والتقييم ينزل شوي شوي.</span></div>
+        <div class="pn"><div class="mk"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a2 2 0 0 1 2 2v1h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8c0-1.1.9-2 2-2h3V5c0-1.1.9-2 2-2Zm0 2v1h6V5zm3 6a1 1 0 0 0-1 1v.2c-1.1.4-1.8 1.3-1.8 2.3 0 1.6 1.4 2.1 2.6 2.4 1 .3 1.2.4 1.2.7 0 .2-.3.5-1 .5-.6 0-1.2-.3-1.6-.6a1 1 0 0 0-1.3 1.5c.5.4 1.1.7 1.9.9v.1a1 1 0 0 0 2 0V18c1.1-.4 1.8-1.3 1.8-2.3 0-1.7-1.4-2.1-2.6-2.4-1-.3-1.2-.4-1.2-.7 0-.2.3-.5 1-.5.5 0 1 .2 1.3.4a1 1 0 0 0 1.2-1.6 4 4 0 0 0-1.5-.7V12a1 1 0 0 0-1-1Z"/></svg></div><b>تصرف على الغلط</b><span>إعلانات وتسويق، والمشكلة أصلاً في ملفك.</span></div>
+        <div class="pn"><div class="mk"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21Zm0 14.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8ZM12 5.5c-2.2 0-3.9 1.4-4.1 3.3a1.1 1.1 0 0 0 2.2.3c.1-.8.9-1.4 1.9-1.4 1.1 0 1.9.7 1.9 1.6 0 .6-.3 1-1.1 1.6-1 .7-1.9 1.5-1.9 3a1.1 1.1 0 0 0 2.2 0c0-.5.3-.8 1-1.3 1-.7 2-1.6 2-3.3 0-2.2-1.8-3.8-4.1-3.8Z"/></svg></div><b>ما تدري ليش</b><span>تحس إن الشغل خف، بس ما عندك رقم يقول لك السبب.</span></div>
       </div>
       <div class="pain-cta">
         <p>خلنا نوريك وين أنت بالضبط.</p>
