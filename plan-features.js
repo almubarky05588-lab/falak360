@@ -62,22 +62,44 @@ header .nav{gap:10px}
 .fk-sup-step div{font-size:14px;color:var(--ink-2);line-height:1.7}
 .fk-sup-note{font-size:12.5px;color:var(--ink-3);margin-top:13px;line-height:1.75;text-align:center}
 
-.fk-src-sec{padding:52px 0;background:var(--canvas)}
-.fk-src-in{max-width:1040px;margin:0 auto;padding:0 20px}
-.fk-src-head{text-align:center;margin:0 auto 28px}
-.fk-src-head h2{font-family:var(--f-d);font-size:clamp(21px,3vw,28px);font-weight:600;letter-spacing:-.02em}
+.fk-src-sec{padding:72px 0;background:var(--canvas)}
+.fk-src-in{max-width:1120px;margin:0 auto;padding:0 22px}
+.fk-src-head{text-align:center;margin:0 auto 34px}
+.fk-src-head h2{font-family:var(--f-d);font-size:clamp(28px,4.2vw,44px);font-weight:700;letter-spacing:-.035em;line-height:1.2}
+.fk-src-head p{color:var(--ink-2);font-size:16.5px;margin-top:10px}
 .fk-src-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-@media(max-width:900px){.fk-src-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:460px){.fk-src-grid{grid-template-columns:1fr}}
-.fk-src{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
-  padding:22px 16px;text-align:center;transition:border-color .15s,transform .15s}
-.fk-src:hover{border-color:var(--line-2);transform:translateY(-2px)}
-.fk-src .mark{height:44px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
-.fk-src .mark svg{width:34px;height:34px;color:var(--brand)}
-.fk-src .tag{display:inline-block;font-size:10.5px;color:var(--brand);background:var(--brand-tint);
-  padding:2px 9px;border-radius:var(--r-full);margin-bottom:9px}
-.fk-src b{display:block;font-size:13.5px;font-weight:600;line-height:1.5;margin-bottom:6px}
-.fk-src small{display:block;font-size:11.5px;color:var(--ink-3);line-height:1.7}
+@media(max-width:980px){.fk-src-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.fk-src-grid{grid-template-columns:1fr}}
+.fk-src{position:relative;overflow:hidden;border-radius:24px;padding:24px 20px 22px;text-align:start;
+  border:1px solid transparent;transition:transform .25s}
+.fk-src:hover{transform:translateY(-4px) rotate(-.6deg)}
+.fk-src .mark{width:58px;height:58px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.fk-src .mark svg{width:30px;height:30px}
+.fk-src .tag{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 11px;border-radius:999px;margin-bottom:10px}
+.fk-src b{display:block;font-family:var(--f-d);font-size:18px;font-weight:700;line-height:1.4;margin-bottom:6px;letter-spacing:-.01em}
+.fk-src small{display:block;font-size:13px;line-height:1.75}
+.fk-src::after{content:"";position:absolute;width:140px;height:140px;border-radius:50%;inset-inline-end:-50px;bottom:-60px;opacity:.12;background:currentColor;pointer-events:none}
+/* ألوان البطاقات */
+.fk-src.t-navy{background:#263A63;color:#fff}
+.fk-src.t-navy .mark{background:#F5B83D;color:#263A63}
+.fk-src.t-navy .tag{background:rgba(255,255,255,.12);color:#F5B83D}
+.fk-src.t-navy small{color:#C9D3E6}
+.fk-src.t-sun{background:#F5B83D;color:#0F1720}
+.fk-src.t-sun .mark{background:#0F1720;color:#F5B83D}
+.fk-src.t-sun .tag{background:rgba(15,23,32,.1);color:#0F1720}
+.fk-src.t-sun small{color:#3B3320}
+.fk-src.t-green{background:#1E7A55;color:#fff}
+.fk-src.t-green .mark{background:#fff;color:#1E7A55}
+.fk-src.t-green .tag{background:rgba(255,255,255,.15);color:#D6F2E4}
+.fk-src.t-green small{color:#CDEBDD}
+.fk-src.t-ink{background:#0F1720;color:#fff}
+.fk-src.t-ink .mark{background:#E4573D;color:#fff}
+.fk-src.t-ink .tag{background:rgba(255,255,255,.1);color:#F4A595}
+.fk-src.t-ink small{color:#A9B3C1}
+.fk-src.t-cream{background:#FDF1D8;color:#0F1720;border-color:#F0DDB0}
+.fk-src.t-cream .mark{background:#263A63;color:#fff}
+.fk-src.t-cream .tag{background:#fff;color:#263A63}
+.fk-src.t-cream small{color:#5A5140}
 `;
 (() => { const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); })();
 
@@ -200,42 +222,36 @@ const SOURCES = [
     name: "الهيئة العامة للعقار",
     tag: "جهة حكومية",
     what: "أسعار إيجار المحال والمعارض والمكاتب على مستوى الحي",
-    ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-      stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 21V10l8-6 8 6v11"/>
-      <path d="M9 21v-6h6v6"/></svg>`,
+    t: "navy",
+    ic: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.3 2.3a1 1 0 0 1 1.4 0l8.6 7.9c.4.4.1 1.1-.5 1.1H19v8.2a1.5 1.5 0 0 1-1.5 1.5H15v-5.5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1V21H6.5A1.5 1.5 0 0 1 5 19.5v-8.2H3.2c-.6 0-.9-.7-.5-1.1z"/></svg>`,
   },
   {
     name: "منصة إيجار",
     tag: "جهة حكومية",
     what: "الإطار النظامي لعقود الإيجار التجارية",
-    ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-      stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-      <path d="M14 2v6h6M9 13h6M9 17h4"/></svg>`,
+    t: "sun",
+    ic: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h8.6c.4 0 .8.2 1.1.4l3.9 3.9c.3.3.4.7.4 1.1V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4c0-1.1.9-2 2-2Zm2 11a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2H8Zm0 4a1 1 0 1 0 0 2h5a1 1 0 1 0 0-2H8Zm6-13.5V7c0 .6.4 1 1 1h3.5z"/></svg>`,
   },
   {
     name: "خرائط قوقل",
     tag: "مزوّد بيانات",
     what: "الترتيب والمراجعات وبيانات المنافسين وأوقات الذروة",
-    ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-      stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-      <circle cx="12" cy="10" r="3"/></svg>`,
+    t: "green",
+    ic: `<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5c0 6.2 7.4 12 7.7 12.3.5.4 1.1.4 1.6 0 .3-.3 7.7-6.1 7.7-12.3A8.5 8.5 0 0 0 12 1.5Zm0 5.2a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Z"/></svg>`,
   },
   {
     name: "مساعدات الذكاء الاصطناعي",
     tag: "قياس مباشر",
     what: "قياس ظهور محلك في إجابات ChatGPT وGemini وPerplexity",
-    ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-      stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
-      <path d="m5.6 5.6 2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>
-      <circle cx="12" cy="12" r="3.4"/></svg>`,
+    t: "ink",
+    ic: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 3.5V14H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2Z"/><path d="M19 8h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-3.5-3H11a2 2 0 0 1-1.7-1H15a4 4 0 0 0 4-4z" opacity=".55"/></svg>`,
   },
   {
     name: "مايكروسوفت",
     tag: "بيانات مفتوحة",
     what: "كثافة المباني في السعودية — أكثر من ٧ ملايين مبنى",
-    ic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-      stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="7" height="13" rx="1"/>
-      <rect x="14" y="3" width="7" height="18" rx="1"/><path d="M6 12h1M6 16h1M17 7h1M17 11h1M17 15h1"/></svg>`,
+    t: "cream",
+    ic: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2.5c0-.6.6-1 1.1-.8l6 2.2c.5.2.9.7.9 1.3V21h1a1 1 0 1 1 0 2H2a1 1 0 1 1 0-2h1v-9.5c0-.6.4-1 1-1h7c.6 0 1 .4 1 1V21h1zM16 7v2h2V7zm0 4v2h2v-2zm0 4v2h2v-2zM6 14v2h3v-2zm0 4v2h3v-2z"/></svg>`,
   },
 ];
 
@@ -247,10 +263,10 @@ function buildSourcesSection() {
   anchor.insertAdjacentHTML("afterend", `
     <section class="fk-src-sec" id="fkSrcSec">
       <div class="fk-src-in">
-        <div class="fk-src-head"><h2>مصادر البيانات</h2></div>
+        <div class="fk-src-head"><h2>من وين نجيب أرقامنا؟</h2><p>مصادر رسمية ومفتوحة — مو تخمين.</p></div>
         <div class="fk-src-grid">
           ${SOURCES.map((s) => `
-            <div class="fk-src">
+            <div class="fk-src t-${s.t}">
               <div class="mark">${s.ic}</div>
               <span class="tag">${esc(s.tag)}</span>
               <b>${esc(s.name)}</b>
