@@ -275,7 +275,17 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
   .svc.stack .sv:nth-child(4){top:150px}
   .svc.stack .sv:hover{transform:none}
 }
-.svc .sv:nth-child(3){background:var(--sun-tint);border-color:#F0DDB0}
+.svc .sv{background:var(--brand);border-color:var(--brand);color:#fff}
+.svc .sv p{color:#C9D3E6}
+.svc .sv .ic{background:var(--sun);color:var(--brand)}
+.svc .sv .out{color:var(--sun)}
+.svc .sv .out::before{color:#fff}
+.svc .sv:nth-child(even){background:var(--sun);border-color:var(--sun);color:var(--ink)}
+.svc .sv:nth-child(even) p{color:#3B3320}
+.svc .sv:nth-child(even) .ic{background:var(--ink);color:var(--sun)}
+.svc .sv:nth-child(even) .out{color:var(--brand)}
+.svc .sv:nth-child(even) .out::before{color:var(--ink)}
+.svc .sv::after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;inset-inline-end:-70px;bottom:-90px;background:currentColor;opacity:.08;pointer-events:none}
 
 /* الجهاز يطفو */
 .float{animation:float 6s ease-in-out infinite}
@@ -400,26 +410,26 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
       <p class="sub">أربع أشياء تشغل بال كل صاحب محل. نقيسها لك ونعطيك الخطوة الجاية بالضبط.</p>
     </div>
     <div class="svc stack">
-      <div class="sv dark rv">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s-7-6.1-7-12a7 7 0 0 1 14 0c0 5.9-7 12-7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+      <div class="sv rv">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1.5a8.5 8.5 0 0 0-8.5 8.5c0 6.2 7.4 12 7.7 12.3.5.4 1.1.4 1.6 0 .3-.3 7.7-6.1 7.7-12.3A8.5 8.5 0 0 0 12 1.5Zm0 5.2a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Z"/></svg></div>
         <h3>ترتيبك على الخريطة</h3>
         <p>شبكة نقاط حول محلك، ومن كل نقطة نشوف مين يطلع للي يبحث هناك.</p>
         <div class="out">تعرف الأحياء اللي تخسر فيها عملاءك</div>
       </div>
       <div class="sv rv">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6c0-1.1.9-2 2-2h2V3a1 1 0 0 1 1-1Zm1 2v1.5h4V4Zm5.7 7.3a1 1 0 0 0-1.4-1.4L11 13.2l-1.3-1.3a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0z"/></svg></div>
         <h3>ملفك التجاري</h3>
         <p>التصنيفات والصور والأوقات والوصف والخدمات. نطلع النواقص مرتبة حسب أثرها.</p>
         <div class="out">قائمة إصلاحات تسويها اليوم بنفسك</div>
       </div>
       <div class="sv rv">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H9.4l-4.8 3.6A1 1 0 0 1 3 20.8V6a3 3 0 0 1 2-3Zm7 3.6-1 2.1-2.3.3 1.7 1.6-.4 2.3 2-1.1 2 1.1-.4-2.3 1.7-1.6-2.3-.3z"/></svg></div>
         <h3>مراجعاتك</h3>
         <p>نقرأها كلها ونطلع وش يمدحه عملاؤك ووش الشكوى اللي ترجع كل شهر.</p>
         <div class="out">تعرف مشكلتك الأولى، مو انطباع عام</div>
       </div>
       <div class="sv rv">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8.5" cy="7.5" r="4"/><path d="M1.5 19.5c0-3.6 3.1-6 7-6s7 2.4 7 6V21h-14z"/><circle cx="17" cy="8" r="3" opacity=".55"/><path d="M17.5 13.5c2.9.3 5 2.3 5 5V21h-5v-1.5c0-2.3-.9-4.4-2.4-5.8.7-.2 1.5-.2 2.4-.2Z" opacity=".55"/></svg></div>
         <h3>منافسينك</h3>
         <p>مين ينافسك فعلاً — مو اللي تظنهم — ووين يقوون ووين يضعفون.</p>
         <div class="out">خطة مواجهة مرتبة بالأولوية</div>
