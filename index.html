@@ -58,8 +58,9 @@ header.sc{border-bottom-color:var(--line)}
 .hero-bg{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(900px 480px at 90% -10%, rgba(245,184,61,.18), transparent 60%),
              radial-gradient(800px 420px at 0% 10%, rgba(38,58,99,.08), transparent 60%)}
-.hero-grid{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
-@media(max-width:900px){.hero-grid{grid-template-columns:1fr;gap:44px}}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
+.hero-grid>*{min-width:0}
+@media(max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:44px}}
 .pill-tag{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--brand);background:var(--surface);border:1px solid var(--line);padding:7px 16px;border-radius:var(--r-full);margin-bottom:24px}
 .pill-tag i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:live 2s infinite}
 @keyframes live{0%{box-shadow:0 0 0 0 rgba(30,122,85,.45)}70%{box-shadow:0 0 0 8px rgba(30,122,85,0)}100%{box-shadow:0 0 0 0 rgba(30,122,85,0)}}
@@ -507,9 +508,43 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
   </footer>
 </div>
 
+<script>
+/* خريطة العرض */
+const ranks = [12,8,6,9,14, 7,4,2,5,10, 5,2,null,3,7, 6,3,1,2,8, 11,7,4,6,13];
+const color = r => r == null ? "#A8271F" : r <= 3 ? "#1E7A55" : r <= 10 ? "#A96A12" : "#C4762A";
+document.getElementById("gridmap").innerHTML = ranks.map((r, i) =>
+  i === 12
+    ? `<div class="dot me" style="animation-delay:${i * 22}ms"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg></div>`
+    : `<div class="dot" style="color:${color(r)};animation-delay:${i * 22}ms"><span class="dnum">${r ?? "؟"}</span></div>`
+).join("");
+
+/* شريط عمليات البحث */
+const words = ["مقهى قريب","مغسلة سيارات","حلاق رجالي","مطعم مندي","صالون نسائي","محل جوالات","مخبز","عيادة أسنان","ورشة سيارات","محل عطور","بقالة","مطعم برجر"];
+const row = words.map((w) => `<span>«${w}»</span>`).join("");
+document.getElementById("mq").innerHTML = row + row;
+
+/* خانات اسم المحل ← التطبيق */
+document.querySelectorAll("form[data-shop]").forEach((f) => f.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = (f.q.value || "").trim();
+  try { if (q) localStorage.setItem("falak_shop_q", q); } catch {}
+  location.href = "app.html";
+}));
+
+/* الهيدر + الظهور مع التمرير */
+const hdr = document.getElementById("hdr");
+addEventListener("scroll", () => hdr.classList.toggle("sc", scrollY > 8), { passive: true });
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+}), { threshold: .12 });
+document.querySelectorAll(".rv").forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 70}ms`; io.observe(el); });
+</script>
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const sb = createClient("https://dpkvkwcofxeptpzdsjre.supabase.co", "sb_publishable_Krja6qX-HGdklghDfTJmjQ_XpmIgBPe");
+let sb;
+try {
+  const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+  sb = createClient("https://dpkvkwcofxeptpzdsjre.supabase.co", "sb_publishable_Krja6qX-HGdklghDfTJmjQ_XpmIgBPe");
+} catch { /* تبقى النصوص الأصلية */ }
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const tick = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>`;
 
@@ -555,38 +590,8 @@ async function applyPricing() {
   }
 }
 
-applyTexts();
-applyPricing();
-
-/* خريطة العرض */
-const ranks = [12,8,6,9,14, 7,4,2,5,10, 5,2,null,3,7, 6,3,1,2,8, 11,7,4,6,13];
-const color = r => r == null ? "#A8271F" : r <= 3 ? "#1E7A55" : r <= 10 ? "#A96A12" : "#C4762A";
-document.getElementById("gridmap").innerHTML = ranks.map((r, i) =>
-  i === 12
-    ? `<div class="dot me" style="animation-delay:${i * 22}ms"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg></div>`
-    : `<div class="dot" style="color:${color(r)};animation-delay:${i * 22}ms"><span class="dnum">${r ?? "؟"}</span></div>`
-).join("");
-
-/* شريط عمليات البحث */
-const words = ["مقهى قريب","مغسلة سيارات","حلاق رجالي","مطعم مندي","صالون نسائي","محل جوالات","مخبز","عيادة أسنان","ورشة سيارات","محل عطور","بقالة","مطعم برجر"];
-const row = words.map((w) => `<span>«${w}»</span>`).join("");
-document.getElementById("mq").innerHTML = row + row;
-
-/* خانات اسم المحل ← التطبيق */
-document.querySelectorAll("form[data-shop]").forEach((f) => f.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const q = (f.q.value || "").trim();
-  try { if (q) localStorage.setItem("falak_shop_q", q); } catch {}
-  location.href = "app.html";
-}));
-
-/* الهيدر + الظهور مع التمرير */
-const hdr = document.getElementById("hdr");
-addEventListener("scroll", () => hdr.classList.toggle("sc", scrollY > 8), { passive: true });
-const io = new IntersectionObserver((es) => es.forEach((e) => {
-  if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-}), { threshold: .12 });
-document.querySelectorAll(".rv").forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 70}ms`; io.observe(el); });
+if (sb) { applyTexts(); applyPricing(); }
+else document.getElementById("plansBox").innerHTML = `<div class="pz-load">تعذّر تحميل الباقات — حدّث الصفحة.</div>`;
 </script>
 <script src="studies.js" defer></script>
 <script type="module" src="plan-features.js"></script>
