@@ -116,10 +116,13 @@ h1 .hl::after{content:"";position:absolute;inset-inline:-4px;bottom:.08em;height
 /* ---------- شريط الكلمات ---------- */
 .marquee{margin-top:56px;border-block:1px solid var(--line);background:var(--surface);overflow:hidden;padding:18px 0}
 .marquee .cap{text-align:center;font-size:13px;color:var(--ink-3);margin-bottom:12px}
-.mq{display:flex;width:max-content;animation:mq 40s linear infinite}
+.marquee{direction:ltr}
+.marquee .cap{direction:rtl}
+.mq{display:flex;width:max-content;will-change:transform;animation:mq 40s linear infinite}
+.mq span{direction:rtl}
 .mq span{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-d);font-size:19px;font-weight:600;color:var(--ink-2);padding:0 22px;white-space:nowrap}
 .mq span::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--sun);margin-inline-start:22px}
-@keyframes mq{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@keyframes mq{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .marquee:hover .mq{animation-play-state:paused}
 
 /* ---------- أقسام عامة ---------- */
@@ -244,11 +247,12 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
 .rot b.out{transform:translateY(-110%);opacity:0}
 
 /* شريط عريض مائل */
-.ribbon{position:relative;margin:50px 0 0;height:190px;overflow:hidden}
-.ribbon .band{position:absolute;inset-inline:-5%;top:50%;padding:22px 0;overflow:hidden;white-space:nowrap}
-.ribbon .b1{background:var(--brand);transform:translateY(-50%) rotate(-3deg);z-index:2}
-.ribbon .b2{background:var(--sun);transform:translateY(-50%) rotate(2.5deg);z-index:1}
-.ribbon .tk{display:inline-flex;width:max-content;animation:mq 26s linear infinite}
+.ribbon{position:relative;margin:50px 0 0;height:230px;overflow:hidden}
+.ribbon .band{position:absolute;left:-5%;right:-5%;top:50%;padding:22px 0;overflow:hidden;white-space:nowrap;direction:ltr}
+.ribbon .b1{background:var(--brand);top:62%;transform:translateY(-50%) rotate(-3deg);z-index:2}
+.ribbon .b2{background:var(--sun);top:36%;transform:translateY(-50%) rotate(2.5deg);z-index:1}
+.ribbon .tk{display:flex;width:max-content;will-change:transform;animation:mq 26s linear infinite}
+.ribbon .tk span{direction:rtl}
 .ribbon .b2 .tk{animation-direction:reverse;animation-duration:32s}
 .ribbon .tk span{font-family:var(--f-d);font-size:clamp(26px,3.6vw,40px);font-weight:700;padding:0 26px;display:inline-flex;align-items:center;gap:26px}
 .ribbon .b1 span{color:#fff}
@@ -398,8 +402,8 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
 </section>
 
 <div class="ribbon" aria-hidden="true">
-  <div class="band b2"><div class="tk" id="tk2"></div></div>
-  <div class="band b1"><div class="tk" id="tk1"></div></div>
+  <div class="band b2"><div class="tk" id="tk2"><span>ترتيبك</span><span>ملفك</span><span>مراجعاتك</span><span>منافسينك</span><span>دراسة موقعك</span><span>ترتيبك</span><span>ملفك</span><span>مراجعاتك</span><span>منافسينك</span><span>دراسة موقعك</span><span>ترتيبك</span><span>ملفك</span><span>مراجعاتك</span><span>منافسينك</span><span>دراسة موقعك</span><span>ترتيبك</span><span>ملفك</span><span>مراجعاتك</span><span>منافسينك</span><span>دراسة موقعك</span></div></div>
+  <div class="band b1"><div class="tk" id="tk1"><span><s>ما يطلع</s></span><span><s>منافسك قبلك</s></span><span><s>ما تدري ليش</s></span><span><em>فلك يحلّها!</em></span><span><s>ما يطلع</s></span><span><s>منافسك قبلك</s></span><span><s>ما تدري ليش</s></span><span><em>فلك يحلّها!</em></span><span><s>ما يطلع</s></span><span><s>منافسك قبلك</s></span><span><s>ما تدري ليش</s></span><span><em>فلك يحلّها!</em></span><span><s>ما يطلع</s></span><span><s>منافسك قبلك</s></span><span><s>ما تدري ليش</s></span><span><em>فلك يحلّها!</em></span></div></div>
 </div>
 
 <!-- ============ وش تحتاج نشيل عنك ============ -->
@@ -614,13 +618,7 @@ document.querySelectorAll("form[data-shop]").forEach((f) => f.addEventListener("
   }, 2200);
 })();
 
-/* الشرائط العريضة */
-(() => {
-  const a = `<span><s>ما يطلع</s></span><span><s>منافسك قبلك</s></span><span><s>ما تدري ليش</s></span><span><em>فلك يحلّها!</em></span>`;
-  const b = `<span>ترتيبك</span><span>ملفك</span><span>مراجعاتك</span><span>منافسينك</span><span>دراسة موقعك</span>`;
-  document.getElementById("tk1").innerHTML = a.repeat(4);
-  document.getElementById("tk2").innerHTML = b.repeat(4);
-})();
+
 
 /* تقسيم العناوين لكلمات */
 document.querySelectorAll(".split").forEach((h) => {
