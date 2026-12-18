@@ -297,6 +297,24 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
 .pn{transition:transform .3s,border-color .3s}
 .pn:hover{transform:translateY(-6px) rotate(-.6deg)}
 @media (prefers-reduced-motion:reduce){.float,.ribbon .tk,.mq{animation:none}.wd{opacity:1;transform:none;filter:none}}
+
+/* ---------- فترة الإطلاق ---------- */
+.launch{background:var(--brand);color:#fff;border-radius:var(--r-xl);padding:64px 46px;position:relative;overflow:hidden}
+@media(max-width:700px){.launch{padding:46px 22px}}
+.launch::after{content:"";position:absolute;width:320px;height:320px;border-radius:50%;inset-inline-end:-110px;top:-120px;background:var(--sun);opacity:.14}
+.launch .tag{display:inline-block;background:var(--sun);color:var(--ink);font-weight:700;font-size:13px;padding:5px 14px;border-radius:999px}
+.launch .big{color:#fff;margin-top:16px}
+.launch .big .hl{background:linear-gradient(transparent 62%,rgba(245,184,61,.85) 62%,rgba(245,184,61,.85) 92%,transparent 92%);color:#fff}
+.launch p.l{color:#C9D3E6;font-size:17px;margin-top:12px;max-width:600px;line-height:1.85}
+.launch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:30px}
+@media(max-width:900px){.launch-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.launch-grid{grid-template-columns:1fr}}
+.lg{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px 18px}
+.lg:nth-child(4){background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.lg b{display:block;font-family:var(--f-d);font-size:17px;font-weight:700}
+.lg span{display:block;font-size:13.5px;color:#C9D3E6;margin-top:6px;line-height:1.7}
+.lg:nth-child(4) span{color:#3B3320}
+.launch .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px;position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -318,7 +336,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
     <nav class="nav-links">
       <a href="#how">وش نسوي لك</a>
       <a href="#studies">الدراسات</a>
-      <a href="#pricing" data-c="site.nav_pricing">الأسعار</a>
+      <a href="#pricing" id="navPricing" data-c="site.nav_pricing">الأسعار</a>
       <a href="#faq" data-c="site.nav_faq">أسئلة</a>
     </nav>
     <a class="btn sm" href="app.html" data-c="site.nav_cta">ابدأ الآن</a>
@@ -528,6 +546,27 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0;font-size
   </div>
 </section>
 
+<!-- ============ فترة الإطلاق ============ -->
+<section class="blk" id="launch" hidden style="padding-top:20px">
+  <div class="wrap">
+    <div class="launch rv">
+      <span class="tag">فترة الإطلاق</span>
+      <h2 class="big">كل شي <span class="hl">مجاني</span> الحين</h2>
+      <p class="l">سجّل وجرّب فلك على محلك بدون أي دفع. نبيك تجرّب وتقول لنا رأيك.</p>
+      <div class="launch-grid">
+        <div class="lg"><b>ترتيبك على الخريطة</b><span>بكلمتين، وتقدر تعيد الفحص كل أسبوع</span></div>
+        <div class="lg"><b>تدقيق ملفك التجاري</b><span>النواقص اللي تأخّر ظهورك، مرتبة حسب أثرها</span></div>
+        <div class="lg"><b>تحليل مراجعاتك</b><span>وش يمدحه عملاؤك، ووش الشكوى اللي تتكرر</span></div>
+        <div class="lg"><b>دراسة وحدة مجانية</b><span>تختارها: موقع مشروع، أو محل معروض للبيع، أو دراسة جدوى</span></div>
+      </div>
+      <div class="acts">
+        <a class="btn sun" href="app.html">سجّل مجاناً</a>
+        <a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.35)" href="#studies">شوف الدراسات</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ الباقات ============ -->
 <section class="blk" id="pricing" data-sec="show.site_pricing" style="padding-top:20px">
   <div class="wrap">
@@ -693,6 +732,19 @@ async function applyTexts() {
 }
 
 /* الباقات من قاعدة البيانات (أسعار الدراسات يملؤها studies.js) */
+/* فترة الإطلاق: نخفي الباقات ونعرض قسم «مجاني الحين» */
+async function applyLaunch() {
+  let on = false;
+  try { const { data } = await sb.rpc("launch_on"); on = data === true; } catch { /* */ }
+  if (!on) { applyPricing(); return; }
+  document.getElementById("launch").hidden = false;
+  document.getElementById("pricing").hidden = true;
+  const nav = document.getElementById("navPricing");
+  if (nav) { nav.textContent = "مجاني الحين"; nav.href = "#launch"; nav.removeAttribute("data-c"); }
+  const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io2.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll("#launch .rv, #launch .split").forEach((el) => io2.observe(el));
+}
+
 async function applyPricing() {
   const box = document.getElementById("plansBox");
   try {
@@ -714,7 +766,7 @@ async function applyPricing() {
   }
 }
 
-if (sb) { applyTexts(); applyPricing(); }
+if (sb) { applyTexts(); applyLaunch(); }
 else document.getElementById("plansBox").innerHTML = `<div class="pz-load">تعذّر تحميل الباقات — حدّث الصفحة.</div>`;
 </script>
 <script src="studies.js?v=20261217b" defer></script>
