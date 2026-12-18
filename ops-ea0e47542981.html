@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#263A63">
+<meta name="robots" content="noindex, nofollow">
+<title>فلك ٣٦٠ — لوحة الإدارة</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .adm-actions{display:flex;align-items:center;gap:8px}
+  .adm-stamp{font-size:12px;color:var(--ink-3);white-space:nowrap}
+  @media (max-width:600px){.adm-stamp{display:none}}
+  .adm-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:var(--sp-5);padding-bottom:2px}
+  .adm-tabs::-webkit-scrollbar{display:none}
+  .adm-tab{flex:0 0 auto;height:36px;padding:0 14px;border-radius:var(--r-full);border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font:inherit;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .adm-tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
+  .adm-tab .n{font-family:var(--font-num);font-size:12px;background:rgba(0,0,0,.08);border-radius:999px;padding:0 7px}
+  .adm-tab .n:empty{display:none}
+  .adm-tab.active .n{background:rgba(255,255,255,.2)}
+  .adm-req{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:16px;margin-bottom:10px}
+  .adm-req-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .adm-req-title{font-family:var(--font-display);font-size:15.5px;font-weight:600}
+  .adm-amt{font-family:var(--font-num);font-size:20px;font-weight:600;white-space:nowrap}
+  .adm-amt small{font-family:var(--font-body);font-size:12px;color:var(--ink-3);font-weight:400;margin-inline-start:3px}
+  .adm-who{font-size:13px;color:var(--ink-2);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px}
+  .adm-who span{display:inline-flex;align-items:center;gap:5px}
+  .adm-who svg{width:14px;height:14px;color:var(--ink-3)}
+  .adm-link{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:var(--r);background:var(--surface-2);border:1px dashed var(--line-2);font-size:12.5px;color:var(--ink-2);overflow:hidden}
+  .adm-link code{font-family:var(--font-num);direction:ltr;unicode-bidi:embed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  .adm-link.none{border-color:var(--warn);color:var(--warn);background:var(--warn-tint)}
+  .adm-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .adm-row .input{height:38px;font-size:13.5px;flex:1;min-width:160px}
+  .adm-inv{width:100%;border-collapse:collapse;font-size:13.5px}
+  .adm-inv th{font-weight:500;font-size:12px;color:var(--ink-3);text-align:start;padding:8px 6px;border-bottom:1px solid var(--line)}
+  .adm-inv td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .adm-inv tr:last-child td{border-bottom:0}
+  .adm-inv .num{font-family:var(--font-num)}
+  .adm-inv .zero{color:var(--bad);font-weight:600}
+  .adm-inv .low{color:var(--warn);font-weight:600}
+  .adm-inv .select{height:36px;font-size:13px}
+  .tbl-wrap{overflow-x:auto}
+  textarea.input{height:auto;min-height:130px;padding:10px 12px;font-family:var(--font-num);font-size:13px;direction:ltr;text-align:left;line-height:1.7;resize:vertical}
+  textarea.input.ar{font-family:var(--font-body);direction:rtl;text-align:right;min-height:110px}
+  .adm-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .adm-filter .chip{cursor:pointer;margin:0}
+  .adm-filter .chip.on{background:var(--brand-tint);border-color:var(--brand);color:var(--brand)}
+  .adm-lrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:6px;font-size:13px}
+  .adm-lrow code{font-family:var(--font-num);direction:ltr;unicode-bidi:embed;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:120px}
+  .adm-lrow .meta{font-size:12px;color:var(--ink-3);white-space:nowrap}
+  .adm-lrow .why{flex-basis:100%;font-size:12.5px;color:var(--bad);display:flex;gap:6px;align-items:flex-start}
+  .adm-lrow .why.wait{color:var(--warn)}
+  .adm-lrow .why svg{width:14px;height:14px;flex:0 0 auto;margin-top:3px}
+  .badge.info{background:var(--info-tint);color:var(--info)}
+  .badge.mute{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+  .adm-loading{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-size:14px}
+  .adm-spin{width:16px;height:16px;border:2px solid var(--line-2);border-top-color:var(--brand);border-radius:50%;animation:spin .7s linear infinite}
+  .clickable{cursor:pointer}
+
+  /* نظرة عامة */
+  .ov-test{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r);background:var(--warn-tint);color:var(--warn);font-size:13.5px;line-height:1.7;margin-bottom:var(--sp-4)}
+  .ov-test svg{width:17px;height:17px;flex:0 0 auto;margin-top:3px}
+  .ov-test code{font-family:var(--font-num);direction:ltr;unicode-bidi:embed;background:rgba(255,255,255,.6);padding:1px 6px;border-radius:6px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+  .kpi b{display:block;font-family:var(--font-num);font-size:24px;font-weight:600;line-height:1.15;color:var(--ink)}
+  .kpi span{display:block;font-size:12.5px;color:var(--ink-2);margin-top:4px}
+  .kpi small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+  .kpi.hero{background:var(--brand);border-color:var(--brand)}
+  .kpi.hero b,.kpi.hero span,.kpi.hero small{color:#fff}
+  .kpi.hero small{opacity:.75}
+  .ov-note{font-size:12.5px;color:var(--ink-3);margin-top:8px;line-height:1.7}
+  .ov-cols{display:grid;grid-template-columns:1fr;gap:0 var(--sp-5)}
+  @media (min-width:900px){.ov-cols{grid-template-columns:1fr 1fr}}
+  .seg{display:inline-flex;border:1px solid var(--line-2);border-radius:var(--r-full);padding:2px;gap:2px;background:var(--surface-2)}
+  .seg button{height:30px;padding:0 12px;border:0;border-radius:var(--r-full);background:transparent;font:inherit;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+  .seg button.on{background:var(--surface);color:var(--brand);box-shadow:var(--shadow-1);font-weight:600}
+  .chart-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .chart-sum{font-size:13px;color:var(--ink-2)}
+  .chart-sum b{font-family:var(--font-num)}
+  .chart svg{width:100%;height:auto;display:block}
+  .dist{display:grid;gap:9px}
+  .dist-row{display:grid;grid-template-columns:110px 1fr 38px;gap:10px;align-items:center;font-size:13px}
+  .dist-row .tr{height:8px;background:var(--line);border-radius:999px;overflow:hidden}
+  .dist-row .tr i{display:block;height:100%;background:var(--brand);border-radius:inherit}
+  .dist-row .v{font-family:var(--font-num);text-align:left;color:var(--ink-2)}
+  .dist-row.click{cursor:pointer}
+  .dist-row.click:hover .tr i{background:var(--brand-2)}
+  .pl-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13.5px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .pl-row:last-child{border-bottom:0}
+  .pl-row .num{font-family:var(--font-num);text-align:left}
+  .pl-row.net{font-weight:600}
+  .pl-row .pos{color:var(--ok)} .pl-row .neg{color:var(--bad)}
+  .mini{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .mini:last-child{border-bottom:0}
+  .mini .t{min-width:0}
+  .mini .t div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mini .s{font-size:12px;color:var(--ink-3)}
+  .mini .acts{display:flex;gap:6px;flex:0 0 auto}
+  .use-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .use-grid div{padding:10px 12px;box-shadow:0 0 0 .5px var(--line)}
+  .use-grid b{display:block;font-family:var(--font-num);font-size:18px;font-weight:600}
+  .use-grid span{font-size:12px;color:var(--ink-3)}
+
+  /* العملاء */
+  .u-tools{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:10px}
+  @media (min-width:700px){.u-tools{grid-template-columns:1fr 220px}}
+  .u-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 10px;font-size:13px;color:var(--ink-2)}
+  .u-row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:7px;cursor:pointer}
+  .u-row:hover{border-color:var(--line-2);box-shadow:var(--shadow-1)}
+  .u-av{width:38px;height:38px;flex:0 0 auto;border-radius:50%;background:var(--brand-tint);color:var(--brand);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:15px}
+  .u-main{flex:1;min-width:0}
+  .u-name{font-weight:600;font-size:14.5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .u-sub{font-size:12.5px;color:var(--ink-3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .u-sub .num{direction:ltr;unicode-bidi:embed}
+  .u-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:var(--r-full);font-size:11.5px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
+  .tag.sec{background:var(--info-tint);border-color:transparent;color:var(--info)}
+  .u-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:left}
+  .u-side .meta{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+  @media (max-width:560px){.u-row{flex-wrap:wrap}.u-side{flex-basis:100%;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;padding-inline-start:50px}}
+
+  /* القطاعات */
+  .sec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+  .sec-card{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:12px 14px}
+  .sec-card.off{opacity:.6}
+  .sec-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .sec-name{font-weight:600;font-size:14.5px}
+  .sec-code{font-family:var(--font-num);font-size:11.5px;color:var(--ink-3);direction:ltr}
+  .sec-nums{display:flex;gap:12px;margin-top:10px;font-size:12px;color:var(--ink-3)}
+  .sec-nums b{display:block;font-family:var(--font-num);font-size:17px;color:var(--ink);font-weight:600}
+  .sec-acts{display:flex;gap:6px;margin-top:10px}
+  .sec-kw{font-size:12px;color:var(--ink-3);margin-top:8px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .editor{border:1px solid var(--brand);background:var(--brand-tint);border-radius:var(--r);padding:14px;margin-bottom:10px}
+  .unc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:6px;font-size:13.5px}
+  .unc-row .t{flex:1;min-width:140px}
+  .unc-row .select{height:36px;font-size:13px;width:auto;min-width:170px;flex:0 1 220px}
+
+  .back-bar{display:flex;align-items:center;gap:8px;margin-bottom:var(--sp-4)}
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="auth-wrap hidden">
+  <div class="auth-card">
+    <div class="auth-head">
+      <div id="authLogo"></div>
+      <h1>لوحة الإدارة</h1>
+      <p>فلك ٣٦٠ — للمشرفين فقط</p>
+    </div>
+    <div class="field">
+      <label for="email">البريد الإلكتروني</label>
+      <input id="email" class="input" type="email" inputmode="email" autocomplete="email">
+    </div>
+    <div class="field">
+      <label for="password">كلمة المرور</label>
+      <input id="password" class="input" type="password" autocomplete="current-password">
+    </div>
+    <button id="loginBtn" class="btn block">دخول</button>
+    <div id="authMsg" class="msg"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="app-header">
+    <div class="brand">
+      <div id="headerLogo" class="brand-mark"></div>
+      <div class="brand-name">فلك <span>٣٦٠</span> · الإدارة</div>
+    </div>
+    <div class="adm-actions">
+      <span class="adm-stamp" id="stamp"></span>
+      <button id="refreshBtn" class="btn ghost sm">تحديث</button>
+      <button id="logoutBtn" class="btn ghost sm">خروج</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="adm-tabs" id="tabs">
+      <button class="adm-tab active" data-view="overview">نظرة عامة</button>
+      <button class="adm-tab" data-view="users">العملاء <span class="n" id="nUsers"></span></button>
+      <button class="adm-tab" data-view="sectors">القطاعات <span class="n" id="nUnc"></span></button>
+      <button class="adm-tab" data-view="suppliers">الموردون <span class="n" id="nSup"></span></button>
+      <button class="adm-tab" data-view="pending">الطلبات <span class="n" id="nPending"></span></button>
+      <button class="adm-tab" data-view="stock">المخزون</button>
+      <button class="adm-tab" data-view="links">الروابط <span class="n" id="nIssues"></span></button>
+      <button class="adm-tab" data-view="recent">آخر المدفوعات</button>
+      <button class="adm-tab" data-view="content">المحتوى</button>
+    </div>
+
+    <div id="topMsg" class="msg" style="margin:0 0 var(--sp-4)"></div>
+
+    <!-- نظرة عامة -->
+    <section id="view-overview" class="screen active"><div id="ovBody"></div></section>
+
+    <!-- الموردون والمحتوى (admin-more.js) -->
+    <section id="view-suppliers" class="screen"><div id="supPage"></div></section>
+    <section id="view-content" class="screen"><div id="contentPage"></div></section>
+
+    <!-- العملاء -->
+    <section id="view-users" class="screen">
+      <div class="u-tools">
+        <input id="uSearch" class="input" type="search" placeholder="ابحث بالاسم أو الإيميل أو الجوال أو اسم المحل">
+        <select id="uSector" class="select"><option value="">كل القطاعات</option></select>
+      </div>
+      <div class="adm-filter" id="uFilter">
+        <span class="chip on" data-f="">الكل</span>
+        <span class="chip" data-f="new">جدد (٧ أيام)</span>
+        <span class="chip" data-f="trial">في التجربة</span>
+        <span class="chip" data-f="paid">مشتركون</span>
+        <span class="chip" data-f="expiring">قرب الانتهاء</span>
+        <span class="chip" data-f="expired">منتهي</span>
+        <span class="chip" data-f="paying">دفعوا</span>
+        <span class="chip" data-f="leads">ينوون فتح محل</span>
+        <span class="chip" data-f="no_business">بلا محل</span>
+      </div>
+      <div class="u-head"><span id="uCount"></span><button id="uExport" class="btn ghost sm">تصدير Excel</button></div>
+      <div id="usersList"></div>
+    </section>
+
+    <!-- صفحة العميل -->
+    <section id="view-user" class="screen"><div id="userPage"></div></section>
+
+    <!-- القطاعات -->
+    <section id="view-sectors" class="screen"><div id="secBody"></div></section>
+
+    <!-- الطلبات -->
+    <section id="view-pending" class="screen">
+      <div class="kpis" style="margin-bottom:var(--sp-4)">
+        <div class="kpi"><b id="stPending">—</b><span>بانتظار السداد</span></div>
+        <div class="kpi"><b id="stWaiting">—</b><span>بلا رابط سداد</span></div>
+        <div class="kpi"><b id="stStock">—</b><span>رابط جاهز في المخزون</span></div>
+        <div class="kpi"><b id="stEmpty">—</b><span>مبلغ نفد مخزونه</span></div>
+      </div>
+      <div id="pendingList"></div>
+    </section>
+
+    <!-- المخزون -->
+    <section id="view-stock" class="screen">
+      <div class="card tbl-wrap">
+        <table class="adm-inv">
+          <thead><tr><th>البند</th><th>المبلغ</th><th>جاهز</th><th>قيد الفحص</th><th>مسحوب</th><th>ينتظر رابطاً</th><th></th></tr></thead>
+          <tbody id="invBody"></tbody>
+        </table>
+      </div>
+
+      <div class="section-head"><h2>أضف روابط سداد</h2><span class="note">تُفحص في نيوليب ثم تُربط تلقائياً بالطلبات المنتظرة</span></div>
+      <div class="card">
+        <div class="row">
+          <div class="field">
+            <label for="addKind">البند والمبلغ</label>
+            <select id="addKind" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="addNote">ملاحظة (اختياري)</label>
+            <input id="addNote" class="input" placeholder="مثل: دفعة نيوليب سبتمبر">
+          </div>
+        </div>
+        <div class="field" style="margin:0">
+          <label for="addUrls">الروابط — رابط في كل سطر</label>
+          <textarea id="addUrls" class="input" placeholder="https://..."></textarea>
+          <div class="hint">كل رابط يُفحص في نيوليب خلال دقيقة: إن كان مدفوعاً مسبقاً أو ملغى أو مبلغه مختلف يُرفض ويظهر السبب في «الروابط».</div>
+        </div>
+        <button id="addBtn" class="btn sp-t">أضف للمخزون</button>
+        <div id="addMsg" class="msg"></div>
+      </div>
+    </section>
+
+    <!-- الروابط -->
+    <section id="view-links" class="screen">
+      <div class="adm-filter" id="linkFilter">
+        <span class="chip on" data-st="">الكل</span>
+        <span class="chip" data-st="ready">جاهز</span>
+        <span class="chip" data-st="checking">قيد الفحص</span>
+        <span class="chip" data-st="assigned">مسحوب لعميل</span>
+        <span class="chip" data-st="issue">فيه مشكلة</span>
+        <span class="chip" data-st="used">مستخدم</span>
+        <span class="chip" data-st="void">مُبطل ومرفوض</span>
+      </div>
+      <div id="linksList"></div>
+    </section>
+
+    <!-- آخر المدفوعات -->
+    <section id="view-recent" class="screen"><div id="recentList"></div></section>
+  </main>
+</div>
+
+<script type="module" src="./ops-ea0e47542981-a.js"></script>
+</body>
+</html>
