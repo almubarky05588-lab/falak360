@@ -3,11 +3,12 @@
    app.html?go=site  ← دراسة موقع مشروع
    app.html?go=buy   ← تقييم محل معروض للبيع
    app.html?go=feas  ← دراسة الجدوى
+   app.html?go=ledger ← الدفتر المالي
    يُحفظ الهدف حتى لو احتاج العميل تسجيل الدخول أو إنشاء حساب أولاً.
    ========================================================= */
 
 const KEY = "falak_go";
-const NAMES = { site: "دراسة موقع مشروع", buy: "تقييم محل معروض للبيع", feas: "دراسة الجدوى" };
+const NAMES = { site: "دراسة موقع مشروع", buy: "تقييم محل معروض للبيع", feas: "دراسة الجدوى", ledger: "الدفتر المالي" };
 
 (function capture() {
   const p = new URLSearchParams(location.search).get("go");

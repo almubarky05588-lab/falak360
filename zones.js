@@ -11,7 +11,8 @@ const MODULES = [
   "./alt-sites.js",
   "./profile-qa.js",
   "./feasibility.js?v=20261218",
-  "./deeplink.js",
+  "./ledger.js?v=20261218",
+  "./deeplink.js?v=20261218b",
 ];
 
 MODULES.forEach((m) => {

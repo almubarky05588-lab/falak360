@@ -111,12 +111,13 @@ const SOLID = {
   star: '<path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8L12 2Z"/>',
   chat: '<path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 6v2h2V9H7Zm4 0v2h2V9h-2Zm4 0v2h2V9h-2Z"/>',
   search: '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="m20 20-4.2-4.2M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/>',
+  wallet: '<path d="M4 5h14a2 2 0 0 1 2 2v1H5a1 1 0 0 0 0 2h16v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm13 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/>',
   "chevron-left": '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m14 6-6 6 6 6"/>',
 };
 const sol = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SOLID[n] || SOLID.store}</svg>`;
 const NAV_ICON = { my: "store", suppliers: "cart", studies: "chart", account: "user",
   overview: "store", rank: "map-pin", profile: "clipboard-check", reviews: "chat", rivals: "users",
-  site: "chart", buy: "tag" };
+  site: "chart", buy: "tag", ledger: "wallet" };
 
 /* ---------------- التنقّل: مجموعات + بار سفلي ---------------- */
 const NAV = [
@@ -133,6 +134,7 @@ const NAV = [
   { key: "studies", icon: "telescope", label: ["nav.studies", "الدراسات"], items: [
     { id: "site", icon: "telescope", label: ["tab.site", "موقع مشروع"], show: "show.site" },
     { id: "buy", icon: "briefcase", label: ["tab.buy", "محل معروض للبيع"], show: "show.buy" },
+    { id: "ledger", icon: "banknote", label: ["tab.ledger", "الدفتر المالي"], show: "show.ledger" },
   ] },
   { key: "account", icon: "banknote", label: ["nav.account", "حسابي"], items: [
     { id: "account", icon: "banknote", label: ["tab.account", "اشتراكي"] },
@@ -175,6 +177,12 @@ function renderNav() {
       ${sol(NAV_ICON[it.id], 17)}${esc(T(...it.label))}</button>`).join("") : "";
   tabs.style.display = items.length > 1 ? "" : "none";
   tabs.querySelectorAll(".tab").forEach((t) => t.onclick = () => showScreen(t.dataset.screen));
+  const act = tabs.querySelector(".tab.active");
+  if (act) {
+    const t = tabs.getBoundingClientRect(), r = act.getBoundingClientRect();
+    if (r.right > t.right) tabs.scrollLeft += r.right - t.right + 16;
+    else if (r.left < t.left) tabs.scrollLeft += r.left - t.left - 16;
+  }
 }
 
 function openGroup(key) {
@@ -206,6 +214,13 @@ function showScreen(name) {
     requestAnimationFrame(() => setTimeout(() => locMap && locMap.invalidateSize(), 80));
   }
   if (name === "suppliers") loadSuppliers();
+  if (name === "ledger") {
+    const tryOpen = (n = 0) => {
+      if (window.falakLedger?.open) window.falakLedger.open();
+      else if (n < 40) setTimeout(() => tryOpen(n + 1), 150);
+    };
+    tryOpen();
+  }
 }
 // account.js يبدّل الشاشات بنفسه — نراقب شاشته لنبقى متزامنين
 function watchAccountScreen() {
@@ -224,6 +239,7 @@ function initChrome() {
   $("authLogo").innerHTML = logoMark(44);
   $("headerLogo").innerHTML = logoMark(30);
   document.querySelectorAll("[data-ic]").forEach((el) => { el.innerHTML = sol(el.dataset.ic, 20); });
+  document.querySelectorAll("[data-goto-ledger]").forEach((b) => b.onclick = () => showScreen("ledger"));
   document.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => {
     const k = b.dataset.pick;
     if (k === "feas" && window.falakFeasibility?.open) return window.falakFeasibility.open();
