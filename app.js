@@ -141,6 +141,8 @@ const NAV = [
   ] },
 ];
 let currentScreen = "overview";
+let chromeReady = false;
+const SCREEN_KEY = "falak_screen";
 
 const groupItems = (g) => g.items.filter((it) => !it.show || shown(it.show));
 const liveGroups = () => NAV.filter((g) => groupItems(g).length);
@@ -195,6 +197,7 @@ function openGroup(key) {
 
 function showScreen(name) {
   currentScreen = name;
+  try { sessionStorage.setItem(SCREEN_KEY, name); } catch { /* */ }
   if (name === "account") {
     renderNav();
     if (window.falakAccount?.open) return window.falakAccount.open();
@@ -2400,8 +2403,10 @@ async function paintOverviewHead(list) {
 
 /* ---------------- الإقلاع ---------------- */
 async function boot() {
-  await loadTexts();
-  initChrome();
+  // النصوص تتحمّل بالخلفية — ما ننتظرها عشان ما تطلع شاشة الدخول لحظة عند التحديث
+  const textsP = loadTexts();
+  if (!chromeReady) { initChrome(); chromeReady = true; }
+  textsP.then(() => renderNav()).catch(() => {});
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { $("authScreen").className = "auth-wrap"; return; }
 
@@ -2418,5 +2423,16 @@ async function boot() {
     $("bizSelect").value = list[0].id;
     $("bizSelect").dispatchEvent(new Event("change"));
   }
+  restoreScreen();
+}
+
+// بعد تحديث الصفحة نرجّع العميل للشاشة اللي كان فيها
+function restoreScreen() {
+  let last = null;
+  try { last = sessionStorage.getItem(SCREEN_KEY); } catch { /* */ }
+  if (!last || last === "overview") return;
+  try { if (localStorage.getItem("falak_go")) return; } catch { /* */ } // رابط مباشر له الأولوية
+  const ok = NAV.some((g) => g.items.some((it) => it.id === last && (!it.show || shown(it.show))));
+  if (ok) showScreen(last);
 }
 boot();

@@ -143,7 +143,7 @@ const field = (id, label, val, unit, attrs = "") => `
 function renderSetup() {
   const f = setup.fixed;
   const known = ACTIVITIES.includes(setup.activity);
-  $("lgBody").innerHTML = `
+  $("lgBody").innerHTML = `<div id="lgS1">
     <div class="lg-card"><span class="lg-lbl">نشاطك</span>
       <div class="lg-chips" id="lgActs">
         ${ACTIVITIES.map((a) => `<button type="button" class="lg-chip ${setup.activity === a ? "on" : ""}" data-a="${esc(a)}">${esc(a)}</button>`).join("")}
@@ -168,7 +168,7 @@ function renderSetup() {
       ${field("lgTarget", "الربح اللي تبيه", setup.targetPct, "٪")}
     </div>
     <div class="hint">رسوم الدفع: مدى والبطاقات عادة ١–٢٪، وتطبيقات التوصيل أعلى. حطها كمتوسط لكل مبيعاتك.</div></div>
-    <div class="lg-act"><button class="btn" id="lgNext1" type="button">التالي: البضاعة</button></div>`;
+    <div class="lg-act"><button class="btn" id="lgNext1" type="button">التالي: البضاعة</button></div></div>`;
 
   const sumFixed = () => {
     const t = toNum($("lgRent").value) + toNum($("lgSal").value) + toNum($("lgBills").value) + toNum($("lgOther").value);
@@ -185,6 +185,15 @@ function renderSetup() {
     if (other) $("lgAct").focus();
   });
   $("lgAct").addEventListener("input", (e) => { setup.activity = e.target.value.trim(); });
+  const collect = () => {
+    setup.fixed = { rent: toNum($("lgRent").value), salaries: toNum($("lgSal").value), bills: toNum($("lgBills").value), other: toNum($("lgOther").value) };
+    setup.feesPct = Math.min(60, toNum($("lgFees").value));
+    setup.cash = toNum($("lgCash").value);
+    setup.restockDays = Math.min(90, Math.max(1, toNum($("lgRestock").value) || 7));
+    setup.targetPct = Math.min(60, toNum($("lgTarget").value));
+  };
+  $("lgS1").addEventListener("input", () => { collect(); if (setup.activity) autosave("setup"); });
+  $("lgActs").addEventListener("click", () => { if (setup.activity) autosave("setup"); });
   $("lgNext1").onclick = async () => {
     setup.fixed = { rent: toNum($("lgRent").value), salaries: toNum($("lgSal").value), bills: toNum($("lgBills").value), other: toNum($("lgOther").value) };
     setup.feesPct = Math.min(60, toNum($("lgFees").value));
@@ -238,6 +247,7 @@ function renderItems() {
     items.splice(+b.dataset.del, 1);
     openIdx = -1;
     renderItems();
+    autosave("items");
   });
   document.querySelectorAll("[data-f]").forEach((inp) => {
     inp.addEventListener("input", () => {
@@ -272,6 +282,7 @@ function renderItems() {
         }
       }
       refreshCard(i);
+      autosave("items");
     });
   });
 }
@@ -335,6 +346,7 @@ async function suggest() {
     if (!data?.ok) { msg("error", data?.error || "ما قدرنا نجهّز القائمة."); b.disabled = false; b.textContent = "جرّب مرة ثانية"; return; }
     items = data.items;
     openIdx = -1;
+    autosave("items");
     msg("done", "جهّزنا قائمة مبدئية بأسعار تقريبية — اضغط على أي صنف وعدّل أرقامه حسب محلك، واحذف اللي ما تبيعه.");
     renderItems();
   } catch {
@@ -436,6 +448,14 @@ async function explain(L) {
 }
 
 /* ---------------- الحفظ ---------------- */
+let saveQ = Promise.resolve();
+let saveT = null;
+function autosave(what) {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    saveQ = saveQ.then(() => (what === "setup" ? saveSetup() : saveItems())).catch(() => {});
+  }, 1200);
+}
 async function uid() { const { data: { user } } = await sb.auth.getUser(); return user?.id || null; }
 
 async function load() {
@@ -499,6 +519,7 @@ async function wipe() {
 /* ---------------- التنقل ---------------- */
 function go(s) {
   step = s;
+  try { sessionStorage.setItem("falak_ledger_step", String(s)); } catch { /* */ }
   paintSteps();
   if (s === 1) renderSetup(); else if (s === 2) renderItems(); else renderResult();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -506,11 +527,16 @@ function go(s) {
 
 async function onShow() {
   if (!mount()) return;
+  document.querySelectorAll(".screen").forEach((x) => x.classList.remove("active"));
+  $("screen-ledger").classList.add("active");
   if (!loaded) {
     $("lgBody").innerHTML = `<div class="hint">نجهّز دفترك…</div>`;
     try { await load(); } catch { loaded = true; }
   }
-  go(items.length ? 3 : ledger ? 2 : 1);
+  let saved = 0;
+  try { saved = +sessionStorage.getItem("falak_ledger_step") || 0; } catch { /* */ }
+  const maxStep = items.length ? 3 : ledger ? 2 : 1;
+  go(saved ? Math.min(saved, maxStep) : maxStep);
 }
 
 window.falakLedger = { open: onShow };
