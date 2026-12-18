@@ -72,6 +72,9 @@ const CSS = `
 .lg-ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
 .lg-ed .full{grid-column:1/-1}
 .lg-ed .lg-lbl{font-size:12px;margin-bottom:4px}
+.lg-edit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;height:42px;border:1.5px solid #263A63;
+  border-radius:99px;background:#fff;color:#263A63;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.lg-edit:hover{background:#263A63;color:#fff}
 .lg-del{background:none;border:0;color:var(--bad);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:6px 0}
 .lg-add{border:1.5px dashed var(--line-2);border-radius:18px;padding:12px;text-align:center;color:#263A63;font:inherit;font-weight:800;margin-bottom:12px;background:none;width:100%;cursor:pointer}
 .lg-verd{background:#263A63;color:#fff;border-radius:24px;padding:18px;position:relative;overflow:hidden;margin-bottom:12px}
@@ -203,6 +206,7 @@ function renderItems() {
     ${items.length ? "" : `
     <div class="lg-ai"><div class="ic">✦</div><div>نجهّز لك قائمة مبدئية لـ«${esc(setup.activity)}» بأسعار تقريبية، وأنت تعدّلها حسب محلك.</div>
       <button class="btn sm" id="lgSuggest" type="button">جهّزها لي</button></div>`}
+    ${items.length ? `<div class="hint" style="margin:0 0 10px">اضغط «عدّل بيانات الصنف» عشان تغيّر السعر أو التكلفة أو الكمية.</div>` : ""}
     ${list}
     <button class="lg-add" id="lgAdd" type="button">+ أضف صنف</button>
     <div class="lg-act">
@@ -286,6 +290,9 @@ function itemCard(it, r, i) {
       <div><small>سعرك</small><b id="lgPr${i}">${fmt(it.price, 2)}</b></div>
       <div><small>ربح ال${esc(it.packName || "عبوة")}</small><b id="lgPp${i}">${fmt(r?.profitPerPack, 1)}</b></div>
     </div>
+    ${open ? "" : `<button type="button" class="lg-edit" data-open="${i}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.2 4.2 19.8 8.8 9 19.6H4.4V15L15.2 4.2Zm1.4-1.4 1.6-1.6a1.5 1.5 0 0 1 2.1 0l2.5 2.5a1.5 1.5 0 0 1 0 2.1L21.2 7.4l-4.6-4.6Z"/></svg>
+      عدّل بيانات الصنف</button>`}
     ${open ? `
     <div class="lg-ed">
       <div class="full"><label class="lg-lbl" for="lgN${i}">اسم الصنف</label><div class="lg-in"><input id="lgN${i}" data-f="name" data-i="${i}" maxlength="80" value="${esc(it.name)}" placeholder="مثلاً: باذنجان"></div></div>

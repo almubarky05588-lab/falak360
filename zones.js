@@ -11,7 +11,7 @@ const MODULES = [
   "./alt-sites.js",
   "./profile-qa.js",
   "./feasibility.js?v=20261218",
-  "./ledger.js?v=20261218b",
+  "./ledger.js?v=20261218c",
   "./deeplink.js?v=20261218b",
 ];
 
