@@ -6,6 +6,7 @@
    ========================================================= */
 
 import { icon } from "./icons.js";
+import { mountIntent } from "./intent.js?v=20261218";
 
 const SUPABASE_URL = "https://dpkvkwcofxeptpzdsjre.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Krja6qX-HGdklghDfTJmjQ_XpmIgBPe";
@@ -87,6 +88,8 @@ async function api(path, { method = "GET", body, headers = {} } = {}) {
   return { data, res };
 }
 const rpc = async (fn, args = {}) => (await api(`rpc/${fn}`, { method: "POST", body: args })).data;
+// محوّل بسيط عشان intent.js يستخدم نفس الاتصال
+const SBA = { rpc: async (fn, args) => ({ data: await rpc(fn, args) }) };
 
 /* ينشئ عملية دفع في تاب ويرجّع رابط السداد */
 async function tapPay(purpose, extra = {}) {
@@ -444,7 +447,7 @@ function render(acc, subs, pendCredits, bizCount) {
              <a class="btn ghost sm" href="#" data-goscreen="buy">تقييم محل معروض للبيع</a>
              <a class="btn ghost sm" href="#" data-goscreen="feas">دراسة جدوى</a>
            </div>`
-        : `<div class="acc-line">${icon("check-circle", 16)} استخدمت دراستك المجانية. الدراسات الإضافية تتوفر قريباً مع تفعيل الدفع.</div>`}
+        : `<div id="accIntent"></div>`}
     </div>` : `
     <div class="section-head"><h2>رصيد التقارير</h2><span class="note">تُشترى بالتقرير ولا تنتهي بانتهاء الشهر</span></div>
     <div class="acc-credits">${creditCards}</div>`;
@@ -513,6 +516,7 @@ function render(acc, subs, pendCredits, bizCount) {
 
   const body = $("accBody");
   body.innerHTML = planCard + (acc.launch ? "" : pending) + usage + reports + plansSec;
+  if ($("accIntent")) mountIntent($("accIntent"), SBA, "location");
   body.querySelectorAll("[data-goscreen]").forEach((a) => a.onclick = (e) => {
     e.preventDefault();
     const go = a.dataset.goscreen;
@@ -584,6 +588,7 @@ function paintGates() {
     const el = $(`gate-${g.kind}`);
     const bal = credits[g.kind];
     if (!el) return;
+    if (!(launch && bal != null && bal <= 0)) delete el.dataset.intent;
     if (bal == null) { el.innerHTML = ""; return; }
     if (bal > 0) {
       el.innerHTML = launch
@@ -593,7 +598,11 @@ function paintGates() {
       return;
     }
     if (launch) {
-      el.innerHTML = `<div class="acc-gate">${icon("info", 16)}<span>استخدمت دراستك المجانية. الدراسات الإضافية تتوفر قريباً مع تفعيل الدفع.</span></div>`;
+      if (el.dataset.intent !== g.kind) {
+        el.dataset.intent = g.kind;
+        el.innerHTML = "";
+        mountIntent(el, SBA, g.kind);
+      }
       return;
     }
     el.innerHTML = `<div class="acc-gate">${icon("banknote", 16)}<div>

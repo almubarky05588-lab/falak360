@@ -126,6 +126,7 @@ async function loadOverview(silent = false) {
   if (!ov && !silent) el.innerHTML = loadingBox();
   try {
     ov = await rpc("admin_overview");
+    try { ov.intents = await rpc("admin_intents"); } catch { ov.intents = null; }
     renderOverview();
     stamp();
   } catch (e) {
@@ -308,7 +309,21 @@ function renderOverview() {
       <span class="num" style="font-weight:600">${nf(x.n)}</span></div>`).join("")
       : `<div class="hint" style="margin:0">يبدأ التسجيل من اليوم — ستظهر هنا عمليات البحث بعد أول استخدام.</div>`}</div>`;
 
-  $("ovBody").innerHTML = test + kUsers + kRev + chart +
+  const KN = { location: "دراسة موقع", acquisition: "محل للبيع", feasibility: "دراسة جدوى" };
+  const I = ov.intents || { stats: [], people: [] };
+  const intents = `
+    <div class="section-head"><h2>الاستعداد للدفع «أبغاها»</h2><span class="note">من شاف العرض بعد دراسته المجانية ومن ضغط</span></div>
+    <div class="card">${I.stats.length ? I.stats.map((x) => `
+      <div class="mini"><div class="t"><div>${esc(KN[x.kind] || x.kind)} · ${nf(x.price)} ر.س</div>
+        <div class="s">نسخة ${x.variant === "a" ? "أ" : "ب"} · شافوه ${nf(x.viewed)}</div></div>
+      <span class="num" style="font-weight:700">${nf(x.wanted)} ضغطوا · ${x.viewed ? Math.round((x.wanted / x.viewed) * 100) : 0}٪</span></div>`).join("")
+      : `<div class="hint" style="margin:0">ما فيه أرقام للحين — تظهر بعد ما يستخدم العملاء دراستهم المجانية.</div>`}</div>
+    ${I.people.length ? `<div class="card" style="margin-top:10px"><div class="hint" style="margin:0 0 8px">أول عملائك — تواصل معهم أول ما يتفعّل الدفع:</div>
+      ${I.people.map((p) => `<div class="mini"><div class="t"><div>${esc(p.full_name || p.email)}</div>
+        <div class="s">${esc(p.email)}${p.phone ? ` · ${esc(p.phone)}` : ""}</div></div>
+        <span class="num">${esc(KN[p.kind] || p.kind)} · ${nf(p.price)}</span></div>`).join("")}</div>` : ""}`;
+
+  $("ovBody").innerHTML = test + kUsers + intents + kRev + chart +
     `<div class="ov-cols"><div>${profit}${plans}${sectors}</div><div>${expiring}${recent}${searches}</div></div>` + usage;
 
   $("nUnc").textContent = Number(ov.unclassified) ? ov.unclassified : "";

@@ -7,6 +7,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { icon } from "./icons.js";
+import { mountIntent } from "./intent.js?v=20261218";
 
 const sb = createClient(
   "https://dpkvkwcofxeptpzdsjre.supabase.co",
@@ -22,14 +23,24 @@ const fmtDate = (iso) => { try { return new Intl.DateTimeFormat("ar-SA-u-ca-greg
 
 const PRICE = 300;
 let LAUNCH = false; // فترة الإطلاق: أول دراسة مجانية
-const priceTag = () => (LAUNCH ? "مجاناً" : `${PRICE} ر.س`);
-const priceNote = () => (LAUNCH ? "أول دراسة في حسابك مجانية خلال فترة الإطلاق." : `كل دراسة بـ ${PRICE} ريال.`);
+let FREE_LEFT = true; // هل باقي له دراسته المجانية؟
+const priceTag = () => (LAUNCH ? (FREE_LEFT ? "مجاناً" : "") : `${PRICE} ر.س`);
+const sfx = () => (priceTag() ? ` · ${priceTag()}` : "");
+const priceNote = () => (LAUNCH
+  ? (FREE_LEFT ? "أول دراسة في حسابك مجانية خلال فترة الإطلاق." : "استخدمت دراستك المجانية — الدراسات الإضافية تتوفر قريباً.")
+  : `كل دراسة بـ ${PRICE} ريال.`);
 function applyLaunchLabels() {
-  const go = $("feasGo"); if (go && !go.disabled) go.innerHTML = `${FILE_ICON}ابدأ دراسة الجدوى · ${priceTag()}`;
-  const op = $("feasOpen"); if (op) op.textContent = `ابدأ · ${priceTag()}`;
+  const go = $("feasGo"); if (go && !go.disabled) go.innerHTML = `${FILE_ICON}ابدأ دراسة الجدوى${sfx()}`;
+  const op = $("feasOpen"); if (op) op.textContent = `ابدأ${sfx()}`;
   const nt = $("feasPriceNote"); if (nt) nt.textContent = priceNote();
 }
-sb.rpc("launch_on").then(({ data }) => { LAUNCH = data === true; applyLaunchLabels(); }).catch(() => {});
+sb.rpc("launch_on").then(async ({ data }) => {
+  LAUNCH = data === true;
+  if (LAUNCH) {
+    try { const { data: acc } = await sb.rpc("my_account"); if (acc?.free_study) FREE_LEFT = (acc.free_study.left ?? 0) > 0; } catch { /* */ }
+  }
+  applyLaunchLabels();
+}).catch(() => {});
 
 const CSS = `
 .feas-entry{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#2B4068,var(--brand));
@@ -131,7 +142,7 @@ function screenHtml() {
           <input id="fTargetY1" class="input" inputmode="numeric" placeholder="مثال: 6000"></div>
       </div>
 
-      <button id="feasGo" class="btn block sp-t">${FILE_ICON}ابدأ دراسة الجدوى · ${priceTag()}</button>
+      <button id="feasGo" class="btn block sp-t">${FILE_ICON}ابدأ دراسة الجدوى${sfx()}</button>
       <div id="feasMsg" class="msg"></div>
       <div id="feasResult" class="feas-res"></div>
     </div>
@@ -187,7 +198,7 @@ async function buyFlow(btn) {
       msg("error", data?.message || "تعذّر تجهيز الدفع.");
     }
   } catch { msg("error", "تعذّر الاتصال ببوابة الدفع."); }
-  finally { btn.disabled = false; btn.innerHTML = `${FILE_ICON}ابدأ دراسة الجدوى · ${priceTag()}`; }
+  finally { btn.disabled = false; btn.innerHTML = `${FILE_ICON}ابدأ دراسة الجدوى${sfx()}`; }
 }
 
 async function generate() {
@@ -228,7 +239,7 @@ async function generate() {
     if (error) throw error;
     if (!data || data.success === false) {
       if (data?.need_credit) {
-        if (LAUNCH) return msg("info", "استخدمت دراستك المجانية. الدراسات الإضافية تتوفر قريباً مع تفعيل الدفع.");
+        if (LAUNCH) { const el = $("feasMsg"); el.className = "msg show"; el.innerHTML = ""; return mountIntent(el, sb, "feasibility"); }
         msg("info", "تحتاج شراء دراسة أولاً."); return buyFlow(btn);
       }
       return msg("error", data?.error || "تعذّر إكمال الدراسة.");
@@ -241,7 +252,7 @@ async function generate() {
     msg("error", "تعذّر إكمال الدراسة الآن — حاول بعد قليل.");
   } finally {
     btn.disabled = false;
-    btn.innerHTML = `${FILE_ICON}ابدأ دراسة الجدوى · ${priceTag()}`;
+    btn.innerHTML = `${FILE_ICON}ابدأ دراسة الجدوى${sfx()}`;
   }
 }
 
@@ -276,7 +287,7 @@ function injectEntry() {
       <div class="fe-ic">${FILE_ICON}</div>
       <div class="fe-tx"><b>تبي دراسة جدوى كاملة؟</b>
         <span>دراسة احترافية بصيغة PDF مبنية على بيانات موقعك الحقيقية — مع SWOT وحكم نهائي.</span></div>
-      <button class="btn" id="feasOpen">ابدأ · ${priceTag()}</button>
+      <button class="btn" id="feasOpen">ابدأ${sfx()}</button>
     </div>`;
   const sub = site.querySelector(".page-sub");
   if (sub) sub.insertAdjacentHTML("afterend", html);
