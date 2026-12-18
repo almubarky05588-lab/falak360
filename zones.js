@@ -10,7 +10,7 @@ const MODULES = [
   "./keyword-intel.js",
   "./alt-sites.js",
   "./profile-qa.js",
-  "./feasibility.js",
+  "./feasibility.js?v=20261218",
   "./deeplink.js",
 ];
 
