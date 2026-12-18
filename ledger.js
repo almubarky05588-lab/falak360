@@ -247,7 +247,26 @@ function renderItems() {
         }
       } else if (k === "unit") { items[i].unit = inp.value; items[i]._unitTouched = true; }
       else if (k === "packName") items[i].packName = inp.value;
-      else items[i][k] = toNum(inp.value);
+      else if (k === "unitCost") {
+        // تكلفة الوحدة مباشرة ← نحدّث سعر العبوة بناءً عليها
+        const usable = (items[i].packQty || 0) * (1 - Math.min(95, items[i].wastePct || 0) / 100);
+        if (!(usable > 0)) { items[i].packQty = 1; }
+        const u2 = (items[i].packQty || 1) * (1 - Math.min(95, items[i].wastePct || 0) / 100);
+        items[i].packCost = Math.round(toNum(inp.value) * u2 * 100) / 100;
+        const pc = document.querySelector(`[data-f="packCost"][data-i="${i}"]`);
+        if (pc) pc.value = items[i].packCost || "";
+        const pq = document.querySelector(`[data-f="packQty"][data-i="${i}"]`);
+        if (pq && !pq.value) pq.value = items[i].packQty;
+      } else {
+        items[i][k] = toNum(inp.value);
+        if (k === "packCost" || k === "packQty" || k === "wastePct") {
+          const uc = document.querySelector(`[data-f="unitCost"][data-i="${i}"]`);
+          if (uc && document.activeElement !== uc) {
+            const c = computeLedger(setup, [items[i]]).items[0].unitCost;
+            uc.value = c ? c : "";
+          }
+        }
+      }
       refreshCard(i);
     });
   });
@@ -274,6 +293,8 @@ function itemCard(it, r, i) {
       <div><label class="lg-lbl">تشتريه كـ</label><div class="lg-in"><input data-f="packName" data-i="${i}" maxlength="30" value="${esc(it.packName)}" placeholder="صندوق / كرتون"></div></div>
       <div><label class="lg-lbl">كم ${u.ar} في العبوة</label><div class="lg-in"><input inputmode="decimal" data-f="packQty" data-i="${i}" value="${it.packQty || ""}" placeholder="13"></div></div>
       <div><label class="lg-lbl">سعر العبوة</label><div class="lg-in"><input inputmode="decimal" data-f="packCost" data-i="${i}" value="${it.packCost || ""}" placeholder="20"><small>ريال</small></div></div>
+      <div class="full"><label class="lg-lbl">أو اكتب تكلفة ال${u.ar} مباشرة</label><div class="lg-in"><input inputmode="decimal" data-f="unitCost" data-i="${i}" value="${r?.unitCost || ""}" placeholder="1.71"><small>ريال لل${u.ar}</small></div>
+        <div class="hint">تكلفة ال${u.ar} = سعر العبوة ÷ الكمية الصالحة بعد الهدر. عدّل أي وحدة منهم والثانية تتحدث تلقائياً.</div></div>
       <div><label class="lg-lbl">هدر وتلف</label><div class="lg-in"><input inputmode="decimal" data-f="wastePct" data-i="${i}" value="${it.wastePct || ""}" placeholder="0"><small>٪</small></div></div>
       <div><label class="lg-lbl">سعر بيع ال${u.ar}</label><div class="lg-in"><input inputmode="decimal" data-f="price" data-i="${i}" value="${it.price || ""}" placeholder="3.5"><small>ريال</small></div></div>
       <div class="full"><label class="lg-lbl">كم ${u.ar} تبيع في الشهر تقريباً</label><div class="lg-in"><input inputmode="decimal" data-f="monthlyQty" data-i="${i}" value="${it.monthlyQty || ""}" placeholder="600"></div></div>
