@@ -6,8 +6,8 @@
   --brand:#263A63; --brand-2:#1A2A4A; --brand-tint:#EEF1F7;
   --ok:#1E7A55; --ok-t:#E8F3EE; --warn:#A96A12; --warn-t:#FBF2E3; --bad:#A8271F; --bad-t:#FBEBEA;
   --r:12px; --r-lg:18px; --r-full:999px;
-  --f-d:'Readex Pro',system-ui,sans-serif;
-  --f-b:'IBM Plex Sans Arabic',system-ui,sans-serif;
+  --f-d:'Cairo',system-ui,sans-serif;
+  --f-b:'Cairo',system-ui,sans-serif;
   --f-n:'IBM Plex Mono',monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}

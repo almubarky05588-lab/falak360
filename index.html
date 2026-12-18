@@ -8,7 +8,7 @@
 <meta name="description" content="منصة سعودية تقيس ترتيب محلك في قوقل ماب من كل نقطة حولك، وتحلل مراجعاتك ومنافسيك، وتدرس مواقع مشاريعك الجديدة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --canvas:#F6F5F0; --surface:#fff; --surface-2:#FAFAF7;
@@ -18,8 +18,8 @@
   --sun:#F5B83D; --sun-tint:#FDF1D8;
   --ok:#1E7A55; --warn:#A96A12; --bad:#A8271F;
   --r:14px; --r-lg:22px; --r-xl:32px; --r-full:999px;
-  --f-d:'Readex Pro',system-ui,sans-serif;
-  --f-b:'IBM Plex Sans Arabic',system-ui,sans-serif;
+  --f-d:'Cairo',system-ui,sans-serif;
+  --f-b:'Cairo',system-ui,sans-serif;
   --f-n:'IBM Plex Mono',monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -66,7 +66,7 @@ header.sc{border-bottom-color:var(--line)}
 @keyframes live{0%{box-shadow:0 0 0 0 rgba(30,122,85,.45)}70%{box-shadow:0 0 0 8px rgba(30,122,85,0)}100%{box-shadow:0 0 0 0 rgba(30,122,85,0)}}
 h1{font-family:var(--f-d);font-size:clamp(38px,6.4vw,68px);font-weight:700;line-height:1.12;letter-spacing:-.04em}
 h1 .hl{position:relative;white-space:nowrap;z-index:0}
-h1 .hl::after{content:"";position:absolute;inset-inline:-4px;bottom:.08em;height:.32em;background:var(--sun);border-radius:6px;z-index:-1;transform-origin:right;animation:hl 1s .5s cubic-bezier(.2,.7,.2,1) backwards}
+h1 .hl::after{content:"";position:absolute;inset-inline:-4px;bottom:.2em;height:.3em;background:var(--sun);border-radius:6px;z-index:-1;transform-origin:right;animation:hl 1s .5s cubic-bezier(.2,.7,.2,1) backwards}
 @keyframes hl{from{transform:scaleX(0)}}
 .lead{font-size:18.5px;color:var(--ink-2);margin-top:22px;max-width:520px;line-height:1.85}
 

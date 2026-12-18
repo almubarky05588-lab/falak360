@@ -97,6 +97,27 @@ const timeAgo = (iso) => {
 
 const fmtH = (h) => h === 0 ? "12ص" : h < 12 ? `${h}ص` : h === 12 ? "12م" : `${h - 12}م`;
 
+/* ---------------- أيقونات مصمتة لواجهة التطبيق ---------------- */
+const SOLID = {
+  store: '<path d="M4 3h16l1.5 5a3 3 0 0 1-5 2.6A3 3 0 0 1 12 12a3 3 0 0 1-4.5-1.4A3 3 0 0 1 2.5 8L4 3Zm1 10.6c.9.4 2 .5 3 .2V19h3v-4h2v4h3v-5.2c1 .3 2.1.2 3-.2V21H5v-7.4Z"/>',
+  "map-pin": '<path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5A2.5 2.5 0 1 0 12 11.5 2.5 2.5 0 0 0 12 6.5Z"/>',
+  chart: '<path d="M4 20h17v2H2V3h2v17Zm3-3V11h3v6H7Zm5 0V6h3v11h-3Zm5 0v-8h3v8h-3Z"/>',
+  users: '<path d="M9 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm-7 9c0-3.3 3.1-6 7-6s7 2.7 7 6v1H2v-1Zm15.5-9.2a3.3 3.3 0 0 0 0-6.6c.6.9 1 2 1 3.3s-.4 2.4-1 3.3ZM22 21h-4v-1c0-1.9-.8-3.6-2.1-4.9 3.4.5 6.1 2.9 6.1 5.9Z"/>',
+  "file-text": '<path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V9h5.5L13 3.5ZM8 13v2h8v-2H8Zm0 4v2h5v-2H8Z"/>',
+  "clipboard-check": '<path d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1Zm1 2v2h4V4h-4Zm5.3 7.3-4.3 4.3-2.3-2.3-1.4 1.4 3.7 3.7 5.7-5.7-1.4-1.4Z"/>',
+  tag: '<path d="M3 3h8l10 10-8 8L3 11V3Zm4.5 6A1.5 1.5 0 1 0 7.5 6a1.5 1.5 0 0 0 0 3Z"/>',
+  cart: '<path d="M2 3h3l2.6 11.2c.1.5.5.8 1 .8H18l2.5-8H7.3L6.7 4.5 6.2 3H2Zm6.5 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm9 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>',
+  user: '<path d="M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm-9 9c0-4 4-7 9-7s9 3 9 7v1H3v-1Z"/>',
+  star: '<path d="m12 2 3 6.6 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.2l1.4-7L2 9.4l7-.8L12 2Z"/>',
+  chat: '<path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 6v2h2V9H7Zm4 0v2h2V9h-2Zm4 0v2h2V9h-2Z"/>',
+  search: '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="m20 20-4.2-4.2M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/>',
+  "chevron-left": '<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m14 6-6 6 6 6"/>',
+};
+const sol = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SOLID[n] || SOLID.store}</svg>`;
+const NAV_ICON = { my: "store", suppliers: "cart", studies: "chart", account: "user",
+  overview: "store", rank: "map-pin", profile: "clipboard-check", reviews: "chat", rivals: "users",
+  site: "chart", buy: "tag" };
+
 /* ---------------- التنقّل: مجموعات + بار سفلي ---------------- */
 const NAV = [
   { key: "my", icon: "building", label: ["nav.my", "محلي"], items: [
@@ -129,17 +150,18 @@ function renderNav() {
 
   $("navbar").innerHTML = groups.map((g) => `
     <button type="button" class="navbtn ${g === cur ? "on" : ""}" data-group="${g.key}">
-      ${icon(g.icon, 21)}<span>${esc(T(...g.label))}</span>
+      ${sol(NAV_ICON[g.key], 21)}<span>${esc(T(...g.label))}</span>
     </button>`).join("");
   $("navbar").querySelectorAll("[data-group]").forEach((b) =>
     b.onclick = () => openGroup(b.dataset.group));
 
-  $("rail").innerHTML = groups.map((g) => `
+  $("rail").innerHTML = `<div class="rail-brand">${logoMark(34)}<span>فلك <small>٣٦٠</small></span></div>` +
+    groups.map((g, gi) => `
     <div class="rail-g">
-      <b>${icon(g.icon, 16)}${esc(T(...g.label))}</b>
+      ${gi ? `<b>${esc(T(...g.label))}</b>` : ""}
       ${groupItems(g).map((it) => `
         <a role="button" tabindex="0" class="${it.id === currentScreen ? "on" : ""}" data-screen="${it.id}">
-          ${esc(T(...it.label))}</a>`).join("")}
+          ${sol(NAV_ICON[it.id], 19)}<span>${esc(T(...it.label))}</span></a>`).join("")}
     </div>`).join("");
   $("rail").querySelectorAll("[data-screen]").forEach((a) => {
     a.onclick = () => showScreen(a.dataset.screen);
@@ -150,7 +172,7 @@ function renderNav() {
   const tabs = $("tabs");
   tabs.innerHTML = items.length > 1 ? items.map((it) => `
     <button class="tab ${it.id === currentScreen ? "active" : ""}" data-screen="${it.id}">
-      ${icon(it.icon, 17)}${esc(T(...it.label))}</button>`).join("") : "";
+      ${sol(NAV_ICON[it.id], 17)}${esc(T(...it.label))}</button>`).join("") : "";
   tabs.style.display = items.length > 1 ? "" : "none";
   tabs.querySelectorAll(".tab").forEach((t) => t.onclick = () => showScreen(t.dataset.screen));
 }
@@ -201,6 +223,12 @@ function watchAccountScreen() {
 function initChrome() {
   $("authLogo").innerHTML = logoMark(44);
   $("headerLogo").innerHTML = logoMark(30);
+  document.querySelectorAll("[data-ic]").forEach((el) => { el.innerHTML = sol(el.dataset.ic, 20); });
+  document.querySelectorAll("[data-pick]").forEach((b) => b.onclick = () => {
+    const k = b.dataset.pick;
+    if (k === "feas" && window.falakFeasibility?.open) return window.falakFeasibility.open();
+    showScreen(k === "feas" ? "site" : k);
+  });
   renderNav();
   watchAccountScreen();
 }
@@ -468,7 +496,7 @@ async function saveBusiness(r) {
 
   $("searchResults").innerHTML = "";
   $("searchQ").value = "";
-  await loadBusinesses();
+  paintOverviewHead(await loadBusinesses());
   $("bizSelect").value = data.id;
   $("bizSelect").dispatchEvent(new Event("change"));
 }
@@ -2336,6 +2364,24 @@ async function renderSupLock() {
   });
 }
 
+/* ---------------- رأس «نظرة عامة»: الترحيب والدراسة المجانية ---------------- */
+async function paintOverviewHead(list) {
+  const has = (list || []).length > 0;
+  $("bizSelWrap").classList.toggle("hidden", !has);
+  $("ovAddTitle").textContent = has ? "محلاتك" : "ضيف محلك";
+  $("ovAddSub").textContent = has ? "اختر محلك أو ضيف محل جديد" : "وبعدها تنفتح لك كل الأقسام";
+  $("ovSteps").classList.toggle("hidden", has);
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+    const name = String(user?.user_metadata?.full_name || "").trim().split(/\s+/)[0];
+    $("ovHello").textContent = name ? `هلا ${name}` : "هلا فيك";
+  } catch { /* */ }
+  try {
+    const { data: acc } = await sb.rpc("my_account");
+    $("ovGift").classList.toggle("hidden", !(acc?.launch && (acc?.free_study?.left ?? 0) > 0));
+  } catch { /* */ }
+}
+
 /* ---------------- الإقلاع ---------------- */
 async function boot() {
   await loadTexts();
@@ -2348,6 +2394,7 @@ async function boot() {
   locateUser();
 
   const list = await loadBusinesses();
+  paintOverviewHead(list);
   refreshGates();
   refreshHistory("loc").catch(() => {});
   refreshHistory("buy").catch(() => {});
