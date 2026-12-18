@@ -8,7 +8,21 @@
   const SB = "https://dpkvkwcofxeptpzdsjre.supabase.co";
   const KEY = "sb_publishable_Krja6qX-HGdklghDfTJmjQ_XpmIgBPe";
 
-  fetch(`${SB}/rest/v1/rpc/public_pricing`, {
+  // فترة الإطلاق: الدراسة الأولى مجانية — نعرض «مجاناً» بدل السعر
+  const free = () => {
+    document.querySelectorAll("[data-opt]").forEach((w) => { w.hidden = true; });
+    document.querySelectorAll("[data-price]").forEach((el) => {
+      const box = el.closest(".pr, .pv");
+      if (box) { box.innerHTML = '<b>مجاناً</b><span>دراسة وحدة مجانية لكل حساب · فترة الإطلاق</span>'; return; }
+      const p = el.closest("p");
+      if (p) p.textContent = "جاهزة خلال دقائق — وأول دراسة في حسابك مجانية خلال فترة الإطلاق.";
+    });
+  };
+  fetch(`${SB}/rest/v1/rpc/launch_on`, {
+    method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: "{}",
+  }).then((r) => r.json()).then((on) => { if (on === true) free(); else prices(); }).catch(prices);
+
+  function prices() { fetch(`${SB}/rest/v1/rpc/public_pricing`, {
     method: "POST",
     headers: { apikey: KEY, "Content-Type": "application/json" },
     body: "{}",
@@ -26,6 +40,7 @@
       });
     })
     .catch(() => { /* تبقى الأسعار المكتوبة */ });
+  }
 
   const abs = (href) => new URL(href || location.pathname, location.origin).href;
   const flash = (b, text) => {
