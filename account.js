@@ -54,6 +54,7 @@ let loadP = null;
 let pendingIds = [];
 let watching = false;
 let credits = { location: null, acquisition: null };
+let launch = false; // فترة الإطلاق المجانية
 
 const offersOf = (kind) => products.filter((o) => o.kind === kind);
 const offerBtns = (kind, attr) => offersOf(kind).map((o, i) =>
@@ -268,6 +269,7 @@ function paintBadge(acc) {
   b.classList.remove("hidden", "warn", "bad");
   if (p.code === "none") { b.textContent = "اشترك الآن"; b.classList.add("bad"); }
   else if (p.in_grace) { b.textContent = "انتهى اشتراكك — جدّد"; b.classList.add("bad"); }
+  else if (acc.launch && p.code === "launch") { b.textContent = "مجاني · فترة الإطلاق"; }
   else {
     b.textContent = `${p.name} · ${daysAr(p.days_left)}`;
     if (p.days_left <= 3) b.classList.add("warn");
@@ -275,6 +277,7 @@ function paintBadge(acc) {
 }
 
 function sync(acc) {
+  launch = !!acc?.launch;
   paintBadge(acc);
   if (acc?.credits) {
     credits = { location: acc.credits.location ?? 0, acquisition: acc.credits.acquisition ?? 0 };
@@ -344,6 +347,9 @@ function render(acc, subs, pendCredits, bizCount) {
     badge = `<span class="badge warn">${icon("clock", 13)}مهلة سماح</span>`;
     line = `انتهى اشتراكك في ${fmtDate(p.ends_at)}. الخدمات متاحة لأيام قليلة فقط — جدّد حتى لا تتوقف.`;
     lineWarn = true;
+  } else if (acc.launch && p.code === "launch") {
+    badge = `<span class="badge ok">${icon("sparkles", 13)}مجاني</span>`;
+    line = "كل خدمات فلك الأساسية مجانية لك خلال فترة الإطلاق — بدون أي دفع. بياناتك ونتائجك محفوظة.";
   } else if (p.is_trial) {
     badge = `<span class="badge acc-trial">${icon("sparkles", 13)}تجربة مجانية</span>`;
     line = `تنتهي تجربتك في ${fmtDate(p.ends_at)}. اشترك قبلها لتبقى بياناتك ومتابعتك مستمرة.`;
@@ -353,8 +359,9 @@ function render(acc, subs, pendCredits, bizCount) {
     lineWarn = p.days_left <= 5;
   }
 
+  const isLaunch = acc.launch && p.code === "launch";
   let progress = "";
-  if (hasPlan && !p.in_grace && p.starts_at && p.ends_at) {
+  if (hasPlan && !isLaunch && !p.in_grace && p.starts_at && p.ends_at) {
     const s = Date.parse(p.starts_at), e = Date.parse(p.ends_at);
     const left = Math.max(0, Math.min(100, ((e - Date.now()) / (e - s)) * 100));
     progress = `<div class="acc-days"><b class="num">${p.days_left}</b><span>${daysLeftWord(p.days_left)}</span></div>
@@ -362,7 +369,9 @@ function render(acc, subs, pendCredits, bizCount) {
   }
 
   const actions = [];
-  if (cur && !p.is_trial) {
+  if (isLaunch) {
+    actions.push(`<a class="btn" href="#" data-goscreen="site">ابدأ دراستك المجانية</a>`);
+  } else if (cur && !p.is_trial) {
     actions.push(`<button class="btn" data-sub="${esc(cur.code)}">جدّد ${esc(cur.name)} · ${cur.price_sar} ر.س</button>`);
     actions.push(`<button class="btn ghost" data-scroll="accPlans">قارن الباقات</button>`);
   } else {
@@ -424,7 +433,19 @@ function render(acc, subs, pendCredits, bizCount) {
       </div>
     </div>`).join("");
 
-  const reports = `
+  const fs = acc.free_study || {};
+  const reports = acc.launch ? `
+    <div class="section-head"><h2>دراستك المجانية</h2><span class="note">دراسة وحدة لكل حساب خلال فترة الإطلاق</span></div>
+    <div class="card">
+      ${(fs.left ?? 0) > 0
+        ? `<div class="acc-line">${icon("sparkles", 16)} عندك دراسة مجانية وحدة — اختر اللي يناسبك:</div>
+           <div class="acc-actions">
+             <a class="btn ghost sm" href="#" data-goscreen="site">دراسة موقع مشروع</a>
+             <a class="btn ghost sm" href="#" data-goscreen="buy">تقييم محل معروض للبيع</a>
+             <a class="btn ghost sm" href="#" data-goscreen="feas">دراسة جدوى</a>
+           </div>`
+        : `<div class="acc-line">${icon("check-circle", 16)} استخدمت دراستك المجانية. الدراسات الإضافية تتوفر قريباً مع تفعيل الدفع.</div>`}
+    </div>` : `
     <div class="section-head"><h2>رصيد التقارير</h2><span class="note">تُشترى بالتقرير ولا تنتهي بانتهاء الشهر</span></div>
     <div class="acc-credits">${creditCards}</div>`;
 
@@ -483,13 +504,21 @@ function render(acc, subs, pendCredits, bizCount) {
       </div>`;
   }).join("");
 
-  const plansSec = `
+  const plansSec = acc.launch ? `
+    <div class="section-head" id="accPlans"><h2>الباقات</h2><span class="note">قريباً</span></div>
+    <div class="card"><div class="acc-line">الباقات المدفوعة تنطلق قريباً بحدود أعلى وميزات إضافية مثل تحليل المنافسين وخطة النمو. لين ذاك الوقت، استمتع بفلك مجاناً.</div></div>` : `
     <div class="section-head" id="accPlans"><h2>الباقات</h2><span class="note">شهرية بلا تجديد تلقائي</span></div>
     <div class="acc-plans">${plansHtml}</div>
     <div class="hint">الترقية أو الانتقال يبدأ شهراً جديداً كاملاً من يوم التفعيل.</div>`;
 
   const body = $("accBody");
-  body.innerHTML = planCard + pending + usage + reports + plansSec;
+  body.innerHTML = planCard + (acc.launch ? "" : pending) + usage + reports + plansSec;
+  body.querySelectorAll("[data-goscreen]").forEach((a) => a.onclick = (e) => {
+    e.preventDefault();
+    const go = a.dataset.goscreen;
+    if (go === "feas" && window.falakFeasibility?.open) { window.falakFeasibility.open(); return; }
+    document.querySelector(`#rail [data-screen="${go}"]`)?.click();
+  });
 
   body.querySelectorAll("[data-sub]").forEach((b) => b.onclick = () => requestSub(b));
   body.querySelectorAll("[data-report]").forEach((b) => b.onclick = () => requestReport(b));
@@ -557,8 +586,14 @@ function paintGates() {
     if (!el) return;
     if (bal == null) { el.innerHTML = ""; return; }
     if (bal > 0) {
-      el.innerHTML = `<div class="acc-gate ok">${icon("check-circle", 16)}
+      el.innerHTML = launch
+        ? `<div class="acc-gate ok">${icon("sparkles", 16)}<span>عندك دراسة مجانية — تقدر تستخدمها هنا أو في أي دراسة ثانية.</span></div>`
+        : `<div class="acc-gate ok">${icon("check-circle", 16)}
         <span>رصيدك: ${reportsAr(bal)} — يُخصم تقرير واحد عند التحليل.</span></div>`;
+      return;
+    }
+    if (launch) {
+      el.innerHTML = `<div class="acc-gate">${icon("info", 16)}<span>استخدمت دراستك المجانية. الدراسات الإضافية تتوفر قريباً مع تفعيل الدفع.</span></div>`;
       return;
     }
     el.innerHTML = `<div class="acc-gate">${icon("banknote", 16)}<div>
@@ -582,11 +617,14 @@ async function gateClick(ev, g) {
   } catch { /* الخادم يتحقق على كل حال */ }
 
   if (bal === 0) {
-    msg($(g.msgEl), "info", "لا يوجد لديك رصيد لهذا التقرير — اشترِ تقريراً من الأعلى.");
+    msg($(g.msgEl), "info", launch ? "استخدمت دراستك المجانية. الدراسات الإضافية تتوفر قريباً." : "لا يوجد لديك رصيد لهذا التقرير — اشترِ تقريراً من الأعلى.");
     $(`gate-${g.kind}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
-  if (bal != null && !window.confirm(`سيُخصم تقرير واحد من رصيدك (لديك ${reportsAr(bal)}). متابعة؟`)) return;
+  const ask = launch
+    ? "هذي دراستك المجانية الوحيدة في حسابك — تبي تستخدمها لهذا التحليل؟"
+    : `سيُخصم تقرير واحد من رصيدك (لديك ${reportsAr(bal)}). متابعة؟`;
+  if (bal != null && !window.confirm(ask)) return;
 
   if (typeof btn.onclick === "function") btn.onclick.call(btn, ev);
 }
