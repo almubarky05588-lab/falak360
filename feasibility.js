@@ -21,6 +21,15 @@ const valOf = (id) => $(id)?.value?.trim() || "";
 const fmtDate = (iso) => { try { return new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso)); } catch { return ""; } };
 
 const PRICE = 300;
+let LAUNCH = false; // فترة الإطلاق: أول دراسة مجانية
+const priceTag = () => (LAUNCH ? "مجاناً" : `${PRICE} ر.س`);
+const priceNote = () => (LAUNCH ? "أول دراسة في حسابك مجانية خلال فترة الإطلاق." : `كل دراسة بـ ${PRICE} ريال.`);
+function applyLaunchLabels() {
+  const go = $("feasGo"); if (go && !go.disabled) go.innerHTML = `${FILE_ICON}ابدأ دراسة الجدوى · ${priceTag()}`;
+  const op = $("feasOpen"); if (op) op.textContent = `ابدأ · ${priceTag()}`;
+  const nt = $("feasPriceNote"); if (nt) nt.textContent = priceNote();
+}
+sb.rpc("launch_on").then(({ data }) => { LAUNCH = data === true; applyLaunchLabels(); }).catch(() => {});
 
 const CSS = `
 .feas-entry{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#2B4068,var(--brand));
@@ -71,7 +80,7 @@ function screenHtml() {
     <h1 class="page-title">دراسة جدوى</h1>
     <p class="page-sub">أجب عن الأسئلة، ونبني لك دراسة جدوى احترافية مبنية على بيانات حقيقية عن موقعك وسوقك — مع تحليل SWOT وحكم نهائي، وملف PDF جاهز للتحميل.</p>
 
-    <div class="feas-note">${icon("info", 16)}<span>كل دراسة بـ ${PRICE} ريال. كلما كانت إجاباتك أدق، كانت الدراسة أقوى. نجلب بيانات الإيجار والكثافة والمنافسين تلقائياً من موقعك.</span></div>
+    <div class="feas-note">${icon("info", 16)}<span><span id="feasPriceNote">${priceNote()}</span> كلما كانت إجاباتك أدق، كانت الدراسة أقوى. نجلب بيانات الإيجار والكثافة والمنافسين تلقائياً من موقعك.</span></div>
 
     <div class="card">
       <div class="feas-grp">المشروع</div>
@@ -122,7 +131,7 @@ function screenHtml() {
           <input id="fTargetY1" class="input" inputmode="numeric" placeholder="مثال: 6000"></div>
       </div>
 
-      <button id="feasGo" class="btn block sp-t">${FILE_ICON}ابدأ دراسة الجدوى · ${PRICE} ر.س</button>
+      <button id="feasGo" class="btn block sp-t">${FILE_ICON}ابدأ دراسة الجدوى · ${priceTag()}</button>
       <div id="feasMsg" class="msg"></div>
       <div id="feasResult" class="feas-res"></div>
     </div>
@@ -178,7 +187,7 @@ async function buyFlow(btn) {
       msg("error", data?.message || "تعذّر تجهيز الدفع.");
     }
   } catch { msg("error", "تعذّر الاتصال ببوابة الدفع."); }
-  finally { btn.disabled = false; btn.innerHTML = `${FILE_ICON}ابدأ دراسة الجدوى · ${PRICE} ر.س`; }
+  finally { btn.disabled = false; btn.innerHTML = `${FILE_ICON}ابدأ دراسة الجدوى · ${priceTag()}`; }
 }
 
 async function generate() {
@@ -218,7 +227,10 @@ async function generate() {
     const { data, error } = await sb.functions.invoke("feasibility-study", { body });
     if (error) throw error;
     if (!data || data.success === false) {
-      if (data?.need_credit) { msg("info", "تحتاج شراء دراسة أولاً."); return buyFlow(btn); }
+      if (data?.need_credit) {
+        if (LAUNCH) return msg("info", "استخدمت دراستك المجانية. الدراسات الإضافية تتوفر قريباً مع تفعيل الدفع.");
+        msg("info", "تحتاج شراء دراسة أولاً."); return buyFlow(btn);
+      }
       return msg("error", data?.error || "تعذّر إكمال الدراسة.");
     }
     clearMsg();
@@ -229,7 +241,7 @@ async function generate() {
     msg("error", "تعذّر إكمال الدراسة الآن — حاول بعد قليل.");
   } finally {
     btn.disabled = false;
-    btn.innerHTML = `${FILE_ICON}ابدأ دراسة الجدوى · ${PRICE} ر.س`;
+    btn.innerHTML = `${FILE_ICON}ابدأ دراسة الجدوى · ${priceTag()}`;
   }
 }
 
@@ -264,7 +276,7 @@ function injectEntry() {
       <div class="fe-ic">${FILE_ICON}</div>
       <div class="fe-tx"><b>تبي دراسة جدوى كاملة؟</b>
         <span>دراسة احترافية بصيغة PDF مبنية على بيانات موقعك الحقيقية — مع SWOT وحكم نهائي.</span></div>
-      <button class="btn" id="feasOpen">ابدأ · ${PRICE} ر.س</button>
+      <button class="btn" id="feasOpen">ابدأ · ${priceTag()}</button>
     </div>`;
   const sub = site.querySelector(".page-sub");
   if (sub) sub.insertAdjacentHTML("afterend", html);
