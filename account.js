@@ -517,7 +517,7 @@ function render(acc, subs, pendCredits, bizCount) {
     e.preventDefault();
     const go = a.dataset.goscreen;
     if (go === "feas" && window.falakFeasibility?.open) { window.falakFeasibility.open(); return; }
-    document.querySelector(`#rail [data-screen="${go}"]`)?.click();
+    location.href = `app.html?go=${encodeURIComponent(go)}`;
   });
 
   body.querySelectorAll("[data-sub]").forEach((b) => b.onclick = () => requestSub(b));
