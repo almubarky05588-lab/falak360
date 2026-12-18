@@ -104,15 +104,13 @@ header .nav{gap:10px}
 (() => { const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); })();
 
 /* ---------------- الشعار المعتمد ---------------- */
-const logoMark = (size) => `<svg width="${size || 30}" height="${size || 30}" viewBox="0 0 48 48"
-  fill="none" aria-hidden="true">
-  <path d="M 10 34 A 18 18 0 1 1 38 34" stroke="var(--brand)" stroke-width="2.6"
-    stroke-linecap="round" fill="none"/>
-  <path d="M 19.5 30 V 13 H 30.5 M 19.5 21 H 28" stroke="var(--brand)" stroke-width="3.3"
-    stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="24" y="41.5" font-family="inherit" font-size="9.5" font-weight="700"
-    fill="var(--brand)" text-anchor="middle">360&#176;</text>
-</svg>`;
+let _pfLg = 0;
+const logoMark = (size) => { const id = `fkPf${++_pfLg}`; const z = size || 30; return `<svg width="${z}" height="${z}" viewBox="0 0 48 48"
+  fill="none" aria-hidden="true"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="48" y2="0"><stop offset=".5" stop-color="#F5B83D"/><stop offset=".5" stop-color="#263A63"/></linearGradient></defs>
+  <path d="M 10 34 A 18 18 0 1 1 38 34" stroke="url(#${id})" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  <path d="M 19.5 30 V 13 H 30.5 M 19.5 21 H 28" stroke="url(#${id})" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="24" y="41.5" font-family="inherit" font-size="9.5" font-weight="800" fill="url(#${id})" text-anchor="middle">360&#176;</text>
+</svg>`; };
 
 function fixLogos() {
   document.querySelectorAll(".logo > svg, .fk-brand > svg").forEach((svg) => {

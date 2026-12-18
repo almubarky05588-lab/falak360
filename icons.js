@@ -79,13 +79,17 @@ function icon(name, size, cls){
    الشعار — حرف F داخل قوس 360°
    قوس مفتوح من الأسفل + حرف F في المركز + "°360" تحته.
    ========================================================= */
+let _lgN = 0;
 function logoMark(size, color){
+  // الشعار المعتمد: نصف أصفر ونصف كحلي (color يغيّر النصف الكحلي، مثلاً أبيض على خلفية داكنة)
   const s = size || 30;
-  const c = color || "var(--brand)";
+  const r = color || "#263A63";
+  const id = `fkLg${++_lgN}`;
   return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-    <path d="M 10 34 A 18 18 0 1 1 38 34" stroke="${c}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-    <path d="M 19.5 30 V 13 H 30.5 M 19.5 21 H 28" stroke="${c}" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="24" y="41.5" font-family="inherit" font-size="9.5" font-weight="700" fill="${c}" text-anchor="middle">360&#176;</text>
+    <defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="48" y2="0"><stop offset=".5" stop-color="#F5B83D"/><stop offset=".5" stop-color="${r}"/></linearGradient></defs>
+    <path d="M 10 34 A 18 18 0 1 1 38 34" stroke="url(#${id})" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <path d="M 19.5 30 V 13 H 30.5 M 19.5 21 H 28" stroke="url(#${id})" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="24" y="41.5" font-family="inherit" font-size="9.5" font-weight="800" fill="url(#${id})" text-anchor="middle">360&#176;</text>
   </svg>`;
 }
 
